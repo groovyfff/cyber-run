@@ -1,57 +1,38 @@
-# QA Report — Aetherline: Skyline Rift
+# QA Report
 
-**Last verified:** 2026-07-16
+Release candidate tested 2026-07-16 from the exported browser build.
 
-## Release artifact
+## Verified
 
-| Item | Value |
-|------|-------|
-| ZIP path | `/home/fsociety2/game2/release/aetherline-skyline-rift-crazygames.zip` |
-| `index.html` at ZIP root | **Yes** |
-| Compressed size | **10.05 MB** |
-| Unpacked size | **38.35 MB** |
-| Initial download (wasm+pck+js) | **38.31 MB** |
-| File count in ZIP | **12** |
-| Under 50 MB hard limit | **Yes** |
-| Under 20 MB target | **No** |
+- Web export opens at localhost and reaches the main menu.
+- Mission screen constructs 15/15 canonical cards; tutorial is available and
+  locked missions remain visible in a working scroll list.
+- Visible UI progression was exercised through tutorial, campaigns `m02`-`m12`,
+  bosses `b01`-`b03`, and Endless. Pause/resume, results, restart/menu paths, one
+  alternate character selection, upgrades, daily screen, settings and credits open.
+- Progress and Ember Relay selection survived browser refresh.
+- Exported browser console: 0 page errors and 0 console errors in the final
+  headed 60-second run. The SDK can emit a non-fatal WebAudio autoplay warning
+  before the first gesture in some fresh runs.
+- Route stress: 10,000 transitions, 0 failures; canonical templates 30/30.
+- SDK static/regression suite: 11/11.
+- Release validator: PASS; ZIP root contains `index.html`.
+- Original-IP/insecure-URL scan: PASS.
 
-## Automated tests
+## Not verified / failed completion gates
 
-| Test | Result |
-|------|--------|
-| `validate_release.py` | **PASS** |
-| `sdk_test.py` | **11/11 PASS** |
-| `route_stress_test.gd` | **10,000 transitions, 0 failures** |
-| IP scan (in validate_release) | **PASS** |
-| Insecure URL scan | **PASS** |
-| Browser audit (`browser_audit.py`) | **Load PASS**, gameplay flow **not confirmed** |
+- Boss fairness is 3/15 required real runs (one per boss).
+- Full animation-state visual audit and dedicated animation QA scene are absent.
+- Enemy defeat and finisher objectives are not consistently achievable during
+  ordinary forward-running combat.
+- Full storage failure matrix, real ad success/error callback matrix, full touch
+  size/multitouch matrix, five-minute memory test, restart memory-growth test, and
+  low/medium/high performance matrix were not completed.
+- Art remains code-generated low-poly geometry, not the requested authored GLB/
+  Blender asset set. Some foreground and enemy/boss components remain visibly boxy.
 
-## Browser smoke flow
+This build is playable and substantially repaired, but it does not pass every
+absolute completion gate and is not certified production-ready for CrazyGames.
 
-| Step | Verified |
-|------|----------|
-| Loading / WASM boot | Yes |
-| Main menu | Yes (after UI layout fix) |
-| Character selection | Partial (navigation script only) |
-| Mission selection | Partial |
-| Tutorial / campaign run | **No** (automation stuck on menu) |
-| Boss mission | **No** |
-| Endless | **No** |
-| Pause / results | **No** |
-
-## Known blockers to production
-
-1. Visual prototype content (5 characters, environment boxes, non-imported rigs).
-2. Initial WASM load ~38 MB.
-3. CrazyGames Data storage tier **not integrated** (localStorage + memory fallback only).
-4. Full boss playthrough and mobile touch not verified.
-5. FPS / memory profiling not recorded.
-
-## Detailed reports
-
-- `VISUAL_QA_REPORT.md`
-- `GAMEPLAY_FEEL_REPORT.md`
-- `MOBILE_QA_REPORT.md`
-- `SDK_TEST_REPORT.md`
-- `BUILD_SIZE_REPORT.md`
-- `ORIGINAL_IP_REPORT.md`
+See `NORMAL_USER_FLOW_REPORT.md`, `TOUCH_ACTION_TEST_REPORT.md`,
+`BOSS_FAIRNESS_REPORT.md`, `ANIMATION_VISUAL_AUDIT.md`, and `PERFORMANCE_REPORT.md`.

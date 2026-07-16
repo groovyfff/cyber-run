@@ -1,0 +1,25 @@
+{
+  "url": "http://127.0.0.1:8765/index.html",
+  "entry": "visible ENDLESS button at logical coordinate (640, 418)",
+  "qa_bridge_used": false,
+  "webgl_renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 630 (CFL GT2), OpenGL ES 3.2)",
+  "wall_clock_s": 87.61,
+  "snapshot": {
+    "active_enemies": 6,
+    "average_fps": 58.0,
+    "draw_calls": 219,
+    "duration_s": 60.0,
+    "frames_over_33_3_ms": 41,
+    "frames_over_50_ms": 21,
+    "maximum_frame_ms": 74.99,
+    "median_frame_ms": 16.67,
+    "memory_mb": 0.0,
+    "minimum_one_second_fps": 54.6,
+    "object_count": 488,
+    "p95_frame_ms": 18.06,
+    "p99_frame_ms": 35.54
+  },
+  "page_errors": [],
+  "console_errors": [],
+  "screenshot": "qa/screenshots/final_release/performance-endless-60s-browser.png"
+}

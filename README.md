@@ -52,7 +52,8 @@ Use Chrome or Edge for best results. Firefox is supported; Safari compatibility 
   - Midgame and rewarded ads
   - Platform `muteAudio` override
 - `scripts/platform/ad_service.gd` pauses gameplay/audio during ads.
-- `scripts/save/safe_save_service.gd` uses localStorage with in-memory fallback.
+- `scripts/save/safe_save_service.gd` uses CrazyGames Data when available, guarded
+  localStorage otherwise, and an in-memory fallback when persistent storage fails.
 
 ## Performance settings
 
@@ -78,9 +79,16 @@ python3 -m venv .venv-qa && .venv-qa/bin/pip install playwright
 .venv-qa/bin/python scripts/qa/browser_audit.py
 ```
 
-Reports: `QA_REPORT.md`, `VISUAL_QA_REPORT.md`, `GAMEPLAY_FEEL_REPORT.md`, `MOBILE_QA_REPORT.md`, `SDK_TEST_REPORT.md`, `BUILD_SIZE_REPORT.md`
+Reports: `QA_REPORT.md`, `NORMAL_USER_FLOW_REPORT.md`, `VISUAL_QA_REPORT.md`,
+`GAMEPLAY_FEEL_REPORT.md`, `MOBILE_QA_REPORT.md`, `TOUCH_ACTION_TEST_REPORT.md`,
+`BOSS_FAIRNESS_REPORT.md`, `ANIMATION_VISUAL_AUDIT.md`, `PERFORMANCE_REPORT.md`,
+`SDK_TEST_REPORT.md`, `BUILD_SIZE_REPORT.md`, and `ORIGINAL_IP_REPORT.md`.
 
-**Production status (2026-07-16):** Exportable with CrazyGames SDK wired. **Not visually production-ready** — Kestrel-9 has an original code-generated skeletal rig; five other characters and much environment art remain stylized primitives. See `VISUAL_QA_REPORT.md`.
+**Production status (2026-07-16):** Exportable and playable with the CrazyGames SDK
+wired, but **not certified production-ready**. All six characters have distinct
+original code-generated skeletal meshes; they are not authored GLB assets, several
+visual and combat systems remain below the requested production bar, and multiple
+absolute QA gates are incomplete. See `QA_REPORT.md` and `VISUAL_QA_REPORT.md`.
 
 ## License
 

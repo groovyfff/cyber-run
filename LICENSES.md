@@ -12,13 +12,16 @@ All characters, environments, UI, shaders, scripts, and procedural audio in this
 
 | Asset | Source | License |
 |-------|--------|---------|
-| Kestrel-9 skeletal rig (`scripts/characters/kestrel_rig_builder.gd`) | Original, created in-project | Proprietary / project-owned |
-| Kestrel-9 procedural animator (`scripts/characters/character_animator.gd`) | Original, created in-project | Proprietary / project-owned |
+| Six shared-skeleton hero variants (`modular_hero_builder.gd`, `humanoid_skin_mesh.gd`) | Original, created in-project | Proprietary / project-owned |
+| Procedural hero animator (`scripts/characters/character_animator.gd`) | Original, created in-project | Proprietary / project-owned |
 | Scarf secondary motion (`scripts/characters/scarf_secondary_motion.gd`) | Original, created in-project | Proprietary / project-owned |
-| Enemy rigs ×8 (`scripts/characters/enemy_rig_builder.gd`, `enemy_animator.gd`) | Original, created in-project | Proprietary / project-owned |
+| Enemy rigs ×8 (`scripts/characters/enemy_rig_builder.gd`) | Original, created in-project | Proprietary / project-owned |
 | Boss rigs ×3 (`scripts/characters/boss_rig_builder.gd`, `boss_animator.gd`) | Original, created in-project | Proprietary / project-owned |
 
-These rigs use Godot `Skeleton3D`, `BoneAttachment3D`, and primitive meshes at runtime. No third-party character models, textures, or animation clips are bundled.
+The hero rigs use weighted `ArrayMesh` surfaces and `Skeleton3D`; enemy and boss
+rigs use designed modular mesh attachments. No third-party character models,
+textures, audio, or animation clips are bundled. No Blender or GLB source asset is
+claimed because none is present.
 
 ## Third-party services
 
