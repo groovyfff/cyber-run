@@ -14,6 +14,9 @@ var sdk_environment: String = "disabled"
 
 var _mute_check_timer: Timer
 var _init_poll_count := 0
+var _loading_started_requested := false
+var _loading_stopped_requested := false
+var _gameplay_desired := false
 
 
 func _ready() -> void:
@@ -58,6 +61,7 @@ func init_sdk() -> void:
 		print("CrazyGamesBridge: SDK initialized. Environment: %s" % sdk_environment)
 		_start_mute_check()
 		sdk_ready.emit(true)
+		_flush_pending_lifecycle()
 		if SaveManager.has_method("enable_crazy_data"):
 			SaveManager.enable_crazy_data()
 	elif result == "initializing":
@@ -75,6 +79,7 @@ func init_sdk() -> void:
 
 ## ─── Gameplay Events ─────────────────────────────────────────────
 func gameplay_start() -> void:
+	_gameplay_desired = true
 	if not is_initialized:
 		return
 	_js_eval("""
@@ -85,6 +90,7 @@ func gameplay_start() -> void:
 
 
 func gameplay_stop() -> void:
+	_gameplay_desired = false
 	if not is_initialized:
 		return
 	_js_eval("""
@@ -96,6 +102,7 @@ func gameplay_stop() -> void:
 
 ## ─── Loading Events ─────────────────────────────────────────────
 func loading_start() -> void:
+	_loading_started_requested = true
 	if not is_initialized:
 		return
 	_js_eval("""
@@ -106,6 +113,7 @@ func loading_start() -> void:
 
 
 func loading_stop() -> void:
+	_loading_stopped_requested = true
 	if not is_initialized:
 		return
 	_js_eval("""
@@ -113,6 +121,15 @@ func loading_stop() -> void:
 			try { CrazyGames.SDK.game.loadingStop(); } catch(e) {}
 		})();
 	""")
+
+
+func _flush_pending_lifecycle() -> void:
+	if _loading_started_requested:
+		_js_eval("try { CrazyGames.SDK.game.loadingStart(); } catch(e) {}")
+	if _loading_stopped_requested:
+		_js_eval("try { CrazyGames.SDK.game.loadingStop(); } catch(e) {}")
+	if _gameplay_desired:
+		_js_eval("try { CrazyGames.SDK.game.gameplayStart(); } catch(e) {}")
 
 
 ## ─── Ads ─────────────────────────────────────────────────────────

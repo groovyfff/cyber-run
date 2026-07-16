@@ -23,7 +23,7 @@ def main() -> int:
     bridge = (ROOT / "scripts/platform/crazygames_bridge.gd").read_text(encoding="utf-8")
     record("bridge_gameplay_start", "gameplayStart" in bridge)
     record("bridge_gameplay_stop", "gameplayStop" in bridge)
-    record("bridge_loading_events", "sdkGameLoadingStart" in bridge)
+    record("bridge_loading_events", "loadingStart" in bridge and "loadingStop" in bridge)
     record("bridge_mute_listener", "muteAudio" in bridge or "check_mute_audio" in bridge)
 
     ad = (ROOT / "scripts/platform/ad_service.gd").read_text(encoding="utf-8")
@@ -36,7 +36,11 @@ def main() -> int:
     report.write_text(
         "# SDK Test Report\n\n"
         f"Automated checks: {passed}/{len(RESULTS)} passed\n\n"
-        + "\n".join(f"- [{'x' if r['passed'] else ' '}] {r['test']}: {r['detail']}" for r in RESULTS)
+        + "\n".join(
+            f"- [{'x' if r['passed'] else ' '}] {r['test']}"
+            + (f": {r['detail']}" if r["detail"] else "")
+            for r in RESULTS
+        )
         + "\n",
         encoding="utf-8",
     )
