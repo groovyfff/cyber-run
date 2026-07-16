@@ -50,7 +50,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _setup_player() -> void:
-	var char_id: String = GameState.current_character
+	var char_id := str(SaveManager.get_value("selected_character", GameState.current_character))
+	var unlocked: Array = SaveManager.get_value("characters_unlocked", ["kestrel_9"])
+	if char_id not in unlocked:
+		char_id = "kestrel_9"
+	GameState.current_character = char_id
 	var mesh_root := player.get_node("PlayerMesh") as Node3D
 	for c in mesh_root.get_children():
 		c.queue_free()
@@ -75,12 +79,17 @@ func _setup_player() -> void:
 	player.player_defeated.connect(_on_player_defeated)
 	player.lane_changed.connect(_on_lane_changed)
 	player.state_changed.connect(_on_player_state_changed)
+	player.ability_activated.connect(_on_ability_activated)
 
 	var registry := CharacterRegistry.new()
 	var cd := registry.get_character(char_id)
 	if cd:
-		player.move_speed = GameState.base_speed * cd.base_speed_modifier
-		player.jump_force *= cd.jump_modifier
+		var levels: Dictionary = SaveManager.get_value("character_levels", {})
+		var speed_level := int(levels.get("%s_speed" % char_id, 0))
+		var jump_level := int(levels.get("%s_jump" % char_id, 0))
+		player.speed_multiplier = cd.base_speed_modifier * (1.0 + speed_level * 0.02)
+		player.move_speed = GameState.base_speed * player.speed_multiplier
+		player.jump_force *= cd.jump_modifier * (1.0 + jump_level * 0.03)
 
 
 func _setup_systems() -> void:
@@ -360,6 +369,48 @@ func _on_player_hit(_damage: int) -> void:
 func _hud_health_changed(current: int, maximum: int) -> void:
 	if _hud:
 		_hud.update_health(current, maximum)
+
+
+func _on_ability_activated(character_id: String) -> void:
+	match character_id:
+		"kestrel_9":
+			_hud.show_ability("RIFT DASH")
+			_temporary_invulnerability(1.5)
+		"ember_relay":
+			_hud.show_ability("IGNITION PULSE")
+			enemy_dir.damage_all(30)
+		"halcyon":
+			_hud.show_ability("BARRIER CASCADE")
+			_temporary_invulnerability(3.0)
+		"pulse_warden":
+			_hud.show_ability("EMP STRIKE")
+			enemy_dir.stun_all(2.0)
+		"drift_echo":
+			_hud.show_ability("ECHO SPLIT")
+			_temporary_invulnerability(4.0)
+		"vector_crown":
+			_hud.show_ability("GEOMETRY WARP")
+			_clear_nearby_obstacles(level_root)
+	GameState.add_score(250)
+	flow_sys.add_flow(12.0, "ability")
+
+
+func _temporary_invulnerability(duration: float) -> void:
+	player.is_invincible = true
+	await get_tree().create_timer(duration).timeout
+	if is_instance_valid(player) and player.current_state != player.PlayerState.PERFECT_DODGE:
+		player.is_invincible = false
+
+
+func _clear_nearby_obstacles(node: Node) -> void:
+	for child in node.get_children():
+		if child is Area3D and child.get_meta("obstacle_type", "") != "":
+			var area := child as Area3D
+			var dz := area.global_position.z - player.global_position.z
+			if dz < 0.0 and dz > -40.0:
+				area.queue_free()
+		else:
+			_clear_nearby_obstacles(child)
 
 
 func _on_player_defeated() -> void:

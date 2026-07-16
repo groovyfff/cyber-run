@@ -42,6 +42,7 @@ signal lane_changed(new_lane: int)
 signal player_hit(damage: int)
 signal player_defeated()
 signal health_changed(current: int, maximum: int)
+signal ability_activated(character_id: String)
 
 # ---------------------------------------------------------------------------
 # Lane Properties
@@ -56,6 +57,7 @@ const LANE_LERP_SPEED: float = 12.0
 # Movement
 # ---------------------------------------------------------------------------
 var move_speed: float = 15.0
+var speed_multiplier: float = 1.0
 @export var jump_force: float = 12.0
 @export var gravity: float = 25.0
 @export var slide_duration: float = 0.6
@@ -88,6 +90,7 @@ var _lane_dir: int = 0
 var _hitstop_remaining: float = 0.0
 var _vfx_root: Node3D
 var _health_recovery_time := 0.0
+var _ability_cooldown := 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -197,8 +200,9 @@ func _physics_process(delta: float) -> void:
 		_hitstop_remaining -= delta
 		step *= 0.15
 
-	move_speed = GameState.current_speed
+	move_speed = GameState.current_speed * speed_multiplier
 	_state_timer += step
+	_ability_cooldown = maxf(0.0, _ability_cooldown - step)
 	if current_health < max_health and current_health > 0:
 		_health_recovery_time += step
 		if _health_recovery_time >= 12.0:
@@ -296,6 +300,8 @@ func _handle_input() -> void:
 		start_filament()
 	if InputManager.consume_buffered("dodge"):
 		start_dodge()
+	if InputManager.consume_buffered("ability"):
+		start_ability()
 
 
 # ---------------------------------------------------------------------------
@@ -384,6 +390,19 @@ func start_dodge() -> void:
 		return
 	enter_state(PlayerState.PERFECT_DODGE)
 	is_invincible = true
+
+
+func start_ability() -> void:
+	if _ability_cooldown > 0.0 or current_state in [PlayerState.DEFEAT, PlayerState.VICTORY]:
+		return
+	var cooldowns := {
+		"kestrel_9": 12.0, "ember_relay": 15.0, "halcyon": 18.0,
+		"pulse_warden": 20.0, "drift_echo": 16.0, "vector_crown": 25.0,
+	}
+	var levels: Dictionary = SaveManager.get_value("character_levels", {})
+	var ability_level := int(levels.get("%s_ability" % GameState.current_character, 0))
+	_ability_cooldown = float(cooldowns.get(GameState.current_character, 15.0)) * (1.0 - ability_level * 0.035)
+	ability_activated.emit(GameState.current_character)
 
 
 # ---------------------------------------------------------------------------

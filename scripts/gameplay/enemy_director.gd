@@ -172,6 +172,22 @@ func _cleanup_inactive() -> void:
 	_active_enemies = cleaned
 
 
+func damage_all(amount: int) -> void:
+	for enemy in _active_enemies.duplicate():
+		if is_instance_valid(enemy) and enemy.has_method("take_damage"):
+			enemy.take_damage(amount)
+
+
+func stun_all(duration: float) -> void:
+	for enemy in _active_enemies:
+		if is_instance_valid(enemy):
+			enemy.set_physics_process(false)
+	await get_tree().create_timer(duration).timeout
+	for enemy in _active_enemies:
+		if is_instance_valid(enemy):
+			enemy.set_physics_process(true)
+
+
 func _get_enemy_lane(enemy: Node3D) -> int:
 	if "lane" in enemy:
 		return enemy.lane

@@ -32,6 +32,7 @@ var _boss_panel: PanelContainer
 var _boss_name: Label
 var _boss_phase: Label
 var _boss_health: ProgressBar
+var _ability_label: Label
 
 # State
 var _displayed_score: int = 0
@@ -73,6 +74,19 @@ func _build_ui() -> void:
 	_build_combo_counter(root)
 	_build_objective(root)
 	_build_boss_meter(root)
+	_build_ability_notice(root)
+
+
+func _build_ability_notice(parent: Control) -> void:
+	_ability_label = Label.new()
+	_ability_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ability_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_ability_label.position = Vector2(-220, -110)
+	_ability_label.custom_minimum_size = Vector2(440, 42)
+	_ability_label.add_theme_font_size_override("font_size", 24)
+	_ability_label.add_theme_color_override("font_color", COL_AMBER)
+	_ability_label.modulate.a = 0.0
+	parent.add_child(_ability_label)
 
 
 func _build_top_bar(parent: Control) -> void:
@@ -321,6 +335,14 @@ func update_boss_phase(phase: int) -> void:
 
 func hide_boss() -> void:
 	_boss_panel.visible = false
+
+
+func show_ability(ability_name: String) -> void:
+	_ability_label.text = "ABILITY  /  " + ability_name
+	_ability_label.modulate.a = 1.0
+	var tween := create_tween()
+	tween.tween_interval(1.0)
+	tween.tween_property(_ability_label, "modulate:a", 0.0, 0.45)
 
 
 func _format_score(score: int) -> String:

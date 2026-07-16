@@ -112,6 +112,9 @@ func complete_mission() -> void:
 			SaveManager.set_value("daily_challenge", {"last_date": today, "completed": true})
 	if idx >= 0 and idx < missions.size():
 		var mid: String = missions[idx].get("id", "")
+		var high_scores: Dictionary = SaveManager.get_value("high_scores", {})
+		high_scores[mid] = maxi(int(high_scores.get(mid, 0)), GameState.score)
+		SaveManager.set_value("high_scores", high_scores)
 		var completed: Array = SaveManager.get_value("missions_completed", [])
 		if mid not in completed:
 			completed.append(mid)
@@ -126,6 +129,8 @@ func complete_mission() -> void:
 
 func fail_mission() -> void:
 	var idx := current_mission_index
+	if is_endless_mode:
+		SaveManager.set_value("endless_best", maxi(int(SaveManager.get_value("endless_best", 0)), GameState.score))
 	GameState.change_state(GameState.State.RESULTS)
 	mission_failed.emit(idx)
 

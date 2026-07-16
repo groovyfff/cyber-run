@@ -63,7 +63,7 @@ func _input(event: InputEvent) -> void:
 				match touch_action:
 					"attack": attack_pressed.emit()
 					"filament": filament_pressed.emit()
-					"dodge": ability_pressed.emit()
+					"ability": ability_pressed.emit()
 				return
 			if _swipe_touch_index >= 0 or touch.position.x > get_viewport().get_visible_rect().size.x * 0.55:
 				return
@@ -124,9 +124,9 @@ func _build_ui() -> void:
 
 	_ability_btn = _create_action_button("ABL", COL_AMBER, func() -> void:
 		ability_pressed.emit()
-		InputManager.buffer_action("dodge")
+		InputManager.buffer_action("ability")
 	)
-	_ability_btn.set_meta("touch_action", "dodge")
+	_ability_btn.set_meta("touch_action", "ability")
 
 	# Swipe zone indicator (left side by default)
 	var swipe_zone := ColorRect.new()
