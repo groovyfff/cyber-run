@@ -123,10 +123,10 @@ static func get_all_missions() -> Array:
 	var m5 = MD.new("m05", "Heat Trail",
 		"The Foundry Arc's industrial sector burns with Fracture energy.",
 		District.FOUNDRY_ARC, MissionType.CAMPAIGN, 2)
-	m5.target_distance = 800.0
+	m5.target_distance = 650.0
 	m5.target_score = 2500
 	m5.objectives = [
-		{"type": "distance", "target": 800, "description": "Run 800m"},
+		{"type": "distance", "target": 650, "description": "Run 650m"},
 		{"type": "dodge", "target": 5, "description": "Perfect dodge 5 times"},
 		{"type": "combo", "target": 10, "description": "Reach 10x combo"},
 	]
@@ -139,10 +139,10 @@ static func get_all_missions() -> Array:
 	var m6 = MD.new("m06", "Pipe Runner",
 		"Navigate the dangerous energy pipe corridors.",
 		District.FOUNDRY_ARC, MissionType.CAMPAIGN, 3)
-	m6.target_distance = 1000.0
+	m6.target_distance = 700.0
 	m6.target_score = 3000
 	m6.objectives = [
-		{"type": "distance", "target": 1000, "description": "Run 1000m"},
+		{"type": "distance", "target": 700, "description": "Run 700m"},
 		{"type": "wall_run", "target": 3, "description": "Wall run 3 times"},
 		{"type": "shards", "target": 40, "description": "Collect 40 shards"},
 	]
@@ -155,10 +155,10 @@ static func get_all_missions() -> Array:
 	var m7 = MD.new("m07", "Furnace Cross",
 		"The foundry's core reactor is destabilizing.",
 		District.FOUNDRY_ARC, MissionType.CAMPAIGN, 3)
-	m7.target_distance = 1100.0
+	m7.target_distance = 800.0
 	m7.target_score = 3500
 	m7.objectives = [
-		{"type": "distance", "target": 1100, "description": "Run 1100m"},
+		{"type": "distance", "target": 800, "description": "Run 800m"},
 		{"type": "enemies", "target": 15, "description": "Defeat 15 enemies"},
 		{"type": "flow_tier", "target": 3, "description": "Reach Riftstate flow"},
 	]
@@ -171,10 +171,10 @@ static func get_all_missions() -> Array:
 	var m8 = MD.new("m08", "Melt Circuit",
 		"Chase down a rogue charging unit through the smelting district.",
 		District.FOUNDRY_ARC, MissionType.CAMPAIGN, 3)
-	m8.target_distance = 1200.0
+	m8.target_distance = 900.0
 	m8.target_score = 4000
 	m8.objectives = [
-		{"type": "distance", "target": 1200, "description": "Run 1200m"},
+		{"type": "distance", "target": 900, "description": "Run 900m"},
 		{"type": "finisher", "target": 2, "description": "Use 2 finishers"},
 		{"type": "no_hit", "target": 1, "description": "Complete without getting hit"},
 	]
@@ -187,7 +187,7 @@ static func get_all_missions() -> Array:
 	var b2 = MD.new("b02", "Glass Mantis",
 		"A terrifying synthetic hunter stalks the Foundry rooftops.",
 		District.FOUNDRY_ARC, MissionType.BOSS, 4)
-	b2.target_distance = 800.0
+	b2.target_distance = 650.0
 	b2.target_score = 5000
 	b2.objectives = [
 		{"type": "boss_defeat", "target": 1, "description": "Defeat the Glass Mantis"},
@@ -204,10 +204,10 @@ static func get_all_missions() -> Array:
 	var m9 = MD.new("m09", "Void Entry",
 		"Enter the Null Verge where reality fractures completely.",
 		District.NULL_VERGE, MissionType.CAMPAIGN, 3)
-	m9.target_distance = 1000.0
+	m9.target_distance = 750.0
 	m9.target_score = 4500
 	m9.objectives = [
-		{"type": "distance", "target": 1000, "description": "Run 1000m"},
+		{"type": "distance", "target": 750, "description": "Run 750m"},
 		{"type": "dodge", "target": 8, "description": "Perfect dodge 8 times"},
 		{"type": "shards", "target": 50, "description": "Collect 50 shards"},
 	]
@@ -220,10 +220,10 @@ static func get_all_missions() -> Array:
 	var m10 = MD.new("m10", "Gravity Fault",
 		"Gravity anomalies make traversal unpredictable.",
 		District.NULL_VERGE, MissionType.CAMPAIGN, 4)
-	m10.target_distance = 1200.0
+	m10.target_distance = 850.0
 	m10.target_score = 5000
 	m10.objectives = [
-		{"type": "distance", "target": 1200, "description": "Run 1200m"},
+		{"type": "distance", "target": 850, "description": "Run 850m"},
 		{"type": "filament", "target": 5, "description": "Use filament 5 times"},
 		{"type": "combo", "target": 15, "description": "Reach 15x combo"},
 	]
@@ -236,10 +236,10 @@ static func get_all_missions() -> Array:
 	var m11 = MD.new("m11", "Shattered Path",
 		"The city itself is breaking apart. Navigate the floating ruins.",
 		District.NULL_VERGE, MissionType.CAMPAIGN, 4)
-	m11.target_distance = 1400.0
+	m11.target_distance = 950.0
 	m11.target_score = 6000
 	m11.objectives = [
-		{"type": "distance", "target": 1400, "description": "Run 1400m"},
+		{"type": "distance", "target": 950, "description": "Run 950m"},
 		{"type": "enemies", "target": 20, "description": "Defeat 20 enemies"},
 		{"type": "flow_tier", "target": 3, "description": "Maintain Riftstate for 10s"},
 	]
@@ -252,10 +252,10 @@ static func get_all_missions() -> Array:
 	var m12 = MD.new("m12", "Convergence Point",
 		"All fractures lead to one point. Reach it before the city falls.",
 		District.NULL_VERGE, MissionType.CAMPAIGN, 5)
-	m12.target_distance = 1600.0
+	m12.target_distance = 1100.0
 	m12.target_score = 8000
 	m12.objectives = [
-		{"type": "distance", "target": 1600, "description": "Run 1600m"},
+		{"type": "distance", "target": 1100, "description": "Run 1100m"},
 		{"type": "enemies", "target": 25, "description": "Defeat 25 enemies"},
 		{"type": "no_hit", "target": 1, "description": "Complete without getting hit"},
 		{"type": "flow_tier", "target": 3, "description": "Reach Riftstate"},
@@ -269,7 +269,7 @@ static func get_all_missions() -> Array:
 	var b3 = MD.new("b03", "Null Architect",
 		"The entity controlling the Fractures reveals itself.",
 		District.NULL_VERGE, MissionType.BOSS, 5)
-	b3.target_distance = 1000.0
+	b3.target_distance = 800.0
 	b3.target_score = 10000
 	b3.objectives = [
 		{"type": "boss_defeat", "target": 1, "description": "Defeat the Null Architect"},
