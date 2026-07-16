@@ -1,0 +1,253 @@
+{
+  "passed": true,
+  "errors": [],
+  "page_errors": [],
+  "console_errors": [
+    "error:    at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)",
+    "error: ERROR: Unable to start the timer because it's not inside the scene tree. Either add it or set autostart to true.",
+    "error:    at: start (scene/main/timer.cpp:120)",
+    "error: ERROR: Unable to start the timer because it's not inside the scene tree. Either add it or set autostart to true.",
+    "error:    at: start (scene/main/timer.cpp:120)",
+    "error: ERROR: Unable to start the timer because it's not inside the scene tree. Either add it or set autostart to true.",
+    "error:    at: start (scene/main/timer.cpp:120)",
+    "error: ERROR: Unable to start the timer because it's not inside the scene tree. Either add it or set autostart to true.",
+    "error:    at: start (scene/main/timer.cpp:120)",
+    "error:    at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)",
+    "error: ERROR: Unable to start the timer because it's not inside the scene tree. Either add it or set autostart to true.",
+    "error:    at: start (scene/main/timer.cpp:120)"
+  ],
+  "steps": [
+    {
+      "step": "loading",
+      "state": {
+        "game_state": "MENU",
+        "menu_screen": "main_menu",
+        "qa_enabled": true,
+        "scene": "MenuRoot"
+      }
+    },
+    {
+      "step": "tutorial_start",
+      "state": {
+        "boss_id": "",
+        "boss_phase": -1,
+        "distance": 1,
+        "fatal_error": "",
+        "game_mode": "mission",
+        "game_state": "GAMEPLAY",
+        "last_cmd": "start_tutorial",
+        "menu_screen": "",
+        "mission_id": "m01",
+        "paused": false,
+        "perf": {
+          "draw_calls": 862,
+          "fps": 32,
+          "memory_mb": 103.950500488281,
+          "objects": 2613
+        },
+        "player_spawned": true,
+        "player_state": "SPAWN",
+        "qa_enabled": null,
+        "results_visible": false,
+        "scene": "Gameplay"
+      }
+    },
+    {
+      "step": "inputs",
+      "state": {
+        "boss_id": "",
+        "boss_phase": -1,
+        "distance": 19,
+        "fatal_error": "",
+        "game_mode": "mission",
+        "game_state": "GAMEPLAY",
+        "last_cmd": "simulate_input",
+        "menu_screen": "",
+        "mission_id": "m01",
+        "paused": false,
+        "perf": {
+          "draw_calls": 408,
+          "fps": 2,
+          "memory_mb": 103.950500488281,
+          "objects": 2613
+        },
+        "player_spawned": true,
+        "player_state": "FALL",
+        "qa_enabled": null,
+        "results_visible": false,
+        "scene": "Gameplay"
+      },
+      "before_lane": "SPAWN"
+    },
+    {
+      "step": "tutorial_complete",
+      "state": {
+        "boss_id": "",
+        "boss_phase": -1,
+        "distance": 310,
+        "fatal_error": "",
+        "game_mode": "mission",
+        "game_state": "RESULTS",
+        "last_cmd": "complete_mission",
+        "menu_screen": "",
+        "mission_id": "m01",
+        "paused": false,
+        "perf": {
+          "draw_calls": 408,
+          "fps": 1,
+          "memory_mb": 103.950500488281,
+          "objects": 2622
+        },
+        "player_spawned": true,
+        "player_state": "VICTORY",
+        "qa_enabled": null,
+        "results_visible": true,
+        "scene": "Gameplay"
+      }
+    },
+    {
+      "step": "boss_coil_warden_spawn",
+      "state": {
+        "boss_id": "Coil Warden",
+        "boss_phase": 0,
+        "distance": 9,
+        "fatal_error": "",
+        "game_mode": "mission",
+        "game_state": "GAMEPLAY",
+        "last_cmd": "spawn_boss",
+        "menu_screen": "",
+        "mission_id": "b01",
+        "paused": false,
+        "perf": {
+          "draw_calls": 427,
+          "fps": 2,
+          "memory_mb": 103.950500488281,
+          "objects": 2677
+        },
+        "player_spawned": true,
+        "player_state": "SPAWN",
+        "qa_enabled": null,
+        "results_visible": false,
+        "scene": "Gameplay"
+      }
+    },
+    {
+      "step": "boss_glass_mantis_spawn",
+      "state": {
+        "boss_id": "Glass Mantis",
+        "boss_phase": 0,
+        "distance": 9,
+        "fatal_error": "",
+        "game_mode": "mission",
+        "game_state": "GAMEPLAY",
+        "last_cmd": "spawn_boss",
+        "menu_screen": "",
+        "mission_id": "b02",
+        "paused": false,
+        "perf": {
+          "draw_calls": 408,
+          "fps": 2,
+          "memory_mb": 103.950500488281,
+          "objects": 2674
+        },
+        "player_spawned": true,
+        "player_state": "SPAWN",
+        "qa_enabled": null,
+        "results_visible": false,
+        "scene": "Gameplay"
+      }
+    },
+    {
+      "step": "boss_null_architect_spawn",
+      "state": {
+        "boss_id": "Null Architect",
+        "boss_phase": 0,
+        "distance": 7,
+        "fatal_error": "",
+        "game_mode": "mission",
+        "game_state": "GAMEPLAY",
+        "last_cmd": "spawn_boss",
+        "menu_screen": "",
+        "mission_id": "b03",
+        "paused": false,
+        "perf": {
+          "draw_calls": 435,
+          "fps": 2,
+          "memory_mb": 103.950500488281,
+          "objects": 2723
+        },
+        "player_spawned": true,
+        "player_state": "SPAWN",
+        "qa_enabled": null,
+        "results_visible": false,
+        "scene": "Gameplay"
+      }
+    },
+    {
+      "step": "save_persist",
+      "before_len": 353,
+      "after_len": 353
+    },
+    {
+      "step": "touch_swipe_800x450",
+      "before": "SPAWN",
+      "after": "ATTACK"
+    },
+    {
+      "step": "touch_swipe_821x462",
+      "before": "SPAWN",
+      "after": "ATTACK"
+    },
+    {
+      "step": "touch_swipe_907x510",
+      "before": "SPAWN",
+      "after": "ATTACK"
+    },
+    {
+      "step": "touch_swipe_1077x606",
+      "before": "SPAWN",
+      "after": "ATTACK"
+    },
+    {
+      "step": "touch_swipe_1280x720",
+      "before": "SPAWN",
+      "after": "ATTACK"
+    },
+    {
+      "step": "performance",
+      "perf": {
+        "draw_calls": 373,
+        "fps": 2,
+        "memory_mb": 103.950500488281,
+        "objects": 2512
+      }
+    }
+  ],
+  "screenshots": [
+    "/home/fsociety2/game2/qa/screenshots/final_flow/01_main_menu.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/02_mission_select.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/03_tutorial_gameplay.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/04_pause.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/05_results.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/06_menu_return.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/07_character_select.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/08_campaign_gameplay.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/09_campaign_results.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/10_meridian_heights.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/11_foundry_arc.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/12_null_verge.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/13_boss_coil_phase1.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/14_boss_coil_final.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/14_boss_coil_final_results.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/15_boss_glass_phase1.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/16_boss_glass_final.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/16_boss_glass_final_results.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/17_boss_null_phase1.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/18_boss_null_final.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/18_boss_null_final_results.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/19_endless.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/20_endless_fail.png",
+    "/home/fsociety2/game2/qa/screenshots/final_flow/21_mobile_hud.png"
+  ],
+  "screenshots_dir": "/home/fsociety2/game2/qa/screenshots/final_flow"
+}

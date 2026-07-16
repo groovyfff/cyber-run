@@ -1,0 +1,7 @@
+.godot/
+.venv-qa/
+build/
+release/*.zip
+*.log
+__pycache__/
+*.pyc

@@ -1,0 +1,88 @@
+{
+  "url": "http://localhost:8765/index.html",
+  "screenshots": [
+    {
+      "name": "01_loading_or_menu_desktop_1920",
+      "ok": true,
+      "path": "/home/fsociety2/game2/qa/screenshots/01_loading_or_menu_desktop_1920.png",
+      "bytes": 81148
+    },
+    {
+      "name": "01_loading_or_menu_desktop_1280",
+      "ok": true,
+      "path": "/home/fsociety2/game2/qa/screenshots/01_loading_or_menu_desktop_1280.png",
+      "bytes": 39872
+    },
+    {
+      "name": "01_loading_or_menu_mobile_821",
+      "ok": true,
+      "path": "/home/fsociety2/game2/qa/screenshots/01_loading_or_menu_mobile_821.png",
+      "bytes": 27154
+    },
+    {
+      "name": "01_loading_or_menu_mobile_800",
+      "ok": true,
+      "path": "/home/fsociety2/game2/qa/screenshots/01_loading_or_menu_mobile_800.png",
+      "bytes": 26110
+    },
+    {
+      "name": "02_main_menu",
+      "ok": true,
+      "path": "/home/fsociety2/game2/qa/screenshots/02_main_menu.png",
+      "bytes": 40027
+    },
+    {
+      "name": "03_tutorial_gameplay",
+      "ok": true,
+      "path": "/home/fsociety2/game2/qa/screenshots/03_tutorial_gameplay.png",
+      "bytes": 39937
+    },
+    {
+      "name": "04_pause",
+      "ok": true,
+      "path": "/home/fsociety2/game2/qa/screenshots/04_pause.png",
+      "bytes": 39931
+    },
+    {
+      "name": "05_missions",
+      "ok": true,
+      "path": "/home/fsociety2/game2/qa/screenshots/05_missions.png",
+      "bytes": 39979
+    },
+    {
+      "name": "06_characters",
+      "ok": true,
+      "path": "/home/fsociety2/game2/qa/screenshots/06_characters.png",
+      "bytes": 39987
+    },
+    {
+      "name": "07_settings",
+      "ok": true,
+      "path": "/home/fsociety2/game2/qa/screenshots/07_settings.png",
+      "bytes": 39948
+    }
+  ],
+  "console_logs": [
+    "debug: %cHTML5 SDK%c %c[SafeLocalStorage] using localStorage background-color: #6842FF; border-radius: 3px; padding: 0px 4px; color: white;  color: #3d7fff",
+    "log: %cHTML5 SDK%c %cDATA background-color: #6842FF; border-radius: 3px; padding: 0px 4px; color: white;  background-color: #A21CAF; border-radius: 3px; padding: 0px 4px; color: white; Local data handler initialized",
+    "debug: %cHTML5 SDK%c %cWith this initial data:  background-color: #6842FF; border-radius: 3px; padding: 0px 4px; color: white;  color: #3d7fff {}",
+    "log: %cHTML5 SDK background-color: #6842FF; border-radius: 3px; padding: 0px 4px; color: white; CrazyGames HTML SDK initialized {version: 3.8.0, environment: local, initOptions: undefined}",
+    "log: Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org",
+    "log: OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+    "log: Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.",
+    "log: SaveService: Using localStorage",
+    "error: WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.",
+    "error:    at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)",
+    "log: CrazyGamesBridge: SDK initialized. Environment: local",
+    "warning: [.WebGL-0x105c04569c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x105c04569c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x105c04569c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x105c04569c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "page_errors": [],
+  "sdk": {
+    "crazygames": true,
+    "sdk": true
+  },
+  "js_error_count": 2
+}

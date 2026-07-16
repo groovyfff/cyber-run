@@ -1,0 +1,262 @@
+## HUD — In-game heads-up display.
+## Shows score, shards, flow meter, speed, combo counter, objectives, and pause.
+extends CanvasLayer
+
+signal pause_requested
+
+# ─── Flow tier colors ─────────────────────────────────────────────
+const FLOW_STABLE    := Color("#4a9eff")
+const FLOW_CHARGED   := Color("#ffa726")
+const FLOW_OVERDRIVE := Color("#e040fb")
+const FLOW_RIFTSTATE := Color("#00e5ff")
+
+const COL_BG     := Color("#0a0a1a")
+const COL_PANEL  := Color("#1a1a2e")
+const COL_ACCENT := Color("#00d4ff")
+const COL_TEXT   := Color("#e0e0e0")
+const COL_DIM    := Color("#808080")
+const COL_AMBER  := Color("#ffa726")
+
+# ─── Node references ─────────────────────────────────────────────
+var _score_label: Label
+var _shards_label: Label
+var _flow_bar: ColorRect
+var _flow_bg: ColorRect
+var _flow_tier_label: Label
+var _speed_label: Label
+var _combo_label: Label
+var _objective_label: Label
+var _pause_btn: Button
+
+# State
+var _displayed_score: int = 0
+var _target_score: int = 0
+var _score_tween: Tween
+
+var _current_flow: float = 0.0
+var _flow_tier: int = 0  # 0=Stable, 1=Charged, 2=Overdrive, 3=Riftstate
+
+
+func _ready() -> void:
+	layer = 10
+	_build_ui()
+
+
+func _process(delta: float) -> void:
+	# Smooth score counter
+	if _displayed_score != _target_score:
+		var diff: int = _target_score - _displayed_score
+		var step: int = maxi(1, int(abs(diff) * delta * 8.0))
+		if diff > 0:
+			_displayed_score = mini(_displayed_score + step, _target_score)
+		else:
+			_displayed_score = maxi(_displayed_score - step, _target_score)
+		_score_label.text = _format_score(_displayed_score)
+
+
+## ─── Build UI ────────────────────────────────────────────────────
+func _build_ui() -> void:
+	var root := Control.new()
+	root.name = "HUDRoot"
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	_build_top_bar(root)
+	_build_flow_meter(root)
+	_build_speed_indicator(root)
+	_build_combo_counter(root)
+	_build_objective(root)
+
+
+func _build_top_bar(parent: Control) -> void:
+	# ─── Score (top-center) ───
+	_score_label = Label.new()
+	_score_label.text = "0"
+	_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_score_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_score_label.position = Vector2(-100, 12)
+	_score_label.custom_minimum_size = Vector2(200, 40)
+	_score_label.add_theme_font_size_override("font_size", 32)
+	_score_label.add_theme_color_override("font_color", COL_TEXT)
+	parent.add_child(_score_label)
+
+	# ─── Shards (top-left) ───
+	var shards_container := HBoxContainer.new()
+	shards_container.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	shards_container.position = Vector2(16, 12)
+	parent.add_child(shards_container)
+
+	var shard_icon := ColorRect.new()
+	shard_icon.color = COL_ACCENT
+	shard_icon.custom_minimum_size = Vector2(20, 20)
+	shards_container.add_child(shard_icon)
+
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(8, 0)
+	shards_container.add_child(spacer)
+
+	_shards_label = Label.new()
+	_shards_label.text = "0"
+	_shards_label.add_theme_font_size_override("font_size", 22)
+	_shards_label.add_theme_color_override("font_color", COL_ACCENT)
+	shards_container.add_child(_shards_label)
+
+	# ─── Pause button (top-right) ───
+	_pause_btn = Button.new()
+	_pause_btn.text = "❚❚"
+	_pause_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_pause_btn.position = Vector2(-60, 8)
+	_pause_btn.custom_minimum_size = Vector2(48, 48)
+	_pause_btn.add_theme_font_size_override("font_size", 20)
+	var btn_style := StyleBoxFlat.new()
+	btn_style.bg_color = COL_PANEL
+	btn_style.bg_color.a = 0.7
+	btn_style.corner_radius_top_left = 8
+	btn_style.corner_radius_top_right = 8
+	btn_style.corner_radius_bottom_left = 8
+	btn_style.corner_radius_bottom_right = 8
+	_pause_btn.add_theme_stylebox_override("normal", btn_style)
+	var btn_hover := btn_style.duplicate()
+	btn_hover.bg_color = COL_ACCENT.darkened(0.5)
+	_pause_btn.add_theme_stylebox_override("hover", btn_hover)
+	_pause_btn.pressed.connect(func() -> void: pause_requested.emit())
+	parent.add_child(_pause_btn)
+
+
+func _build_flow_meter(parent: Control) -> void:
+	# Background bar on left side
+	_flow_bg = ColorRect.new()
+	_flow_bg.color = COL_PANEL
+	_flow_bg.color.a = 0.6
+	_flow_bg.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	_flow_bg.position = Vector2(16, -100)
+	_flow_bg.size = Vector2(24, 200)
+	parent.add_child(_flow_bg)
+
+	# Filled portion (bottom-aligned inside bg)
+	_flow_bar = ColorRect.new()
+	_flow_bar.color = FLOW_STABLE
+	_flow_bar.position = Vector2(0, 200)
+	_flow_bar.size = Vector2(24, 0)
+	_flow_bg.add_child(_flow_bar)
+
+	# Tier label
+	_flow_tier_label = Label.new()
+	_flow_tier_label.text = "STABLE"
+	_flow_tier_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_flow_tier_label.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	_flow_tier_label.position = Vector2(48, 80)
+	_flow_tier_label.add_theme_font_size_override("font_size", 14)
+	_flow_tier_label.add_theme_color_override("font_color", FLOW_STABLE)
+	parent.add_child(_flow_tier_label)
+
+
+func _build_speed_indicator(parent: Control) -> void:
+	_speed_label = Label.new()
+	_speed_label.text = "0 km/h"
+	_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_speed_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_speed_label.position = Vector2(-140, -50)
+	_speed_label.custom_minimum_size = Vector2(120, 30)
+	_speed_label.add_theme_font_size_override("font_size", 18)
+	_speed_label.add_theme_color_override("font_color", COL_DIM)
+	parent.add_child(_speed_label)
+
+
+func _build_combo_counter(parent: Control) -> void:
+	_combo_label = Label.new()
+	_combo_label.text = ""
+	_combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_combo_label.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_combo_label.position = Vector2(-140, -20)
+	_combo_label.custom_minimum_size = Vector2(120, 40)
+	_combo_label.add_theme_font_size_override("font_size", 28)
+	_combo_label.add_theme_color_override("font_color", COL_AMBER)
+	parent.add_child(_combo_label)
+
+
+func _build_objective(parent: Control) -> void:
+	_objective_label = Label.new()
+	_objective_label.text = ""
+	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_objective_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_objective_label.position = Vector2(-200, 56)
+	_objective_label.custom_minimum_size = Vector2(400, 30)
+	_objective_label.add_theme_font_size_override("font_size", 16)
+	_objective_label.add_theme_color_override("font_color", COL_DIM)
+	parent.add_child(_objective_label)
+
+
+## ─── Public API ──────────────────────────────────────────────────
+func update_score(score: int) -> void:
+	_target_score = score
+
+
+func update_shards(count: int) -> void:
+	_shards_label.text = str(count)
+
+
+func update_flow(value: float, tier: int) -> void:
+	_current_flow = clampf(value, 0.0, 1.0)
+	_flow_tier = tier
+
+	# Resize bar (grows upward)
+	var bar_height: float = _flow_bg.size.y * _current_flow
+	_flow_bar.size.y = bar_height
+	_flow_bar.position.y = _flow_bg.size.y - bar_height
+
+	# Color by tier
+	var tier_color: Color
+	var tier_name: String
+	match tier:
+		0:
+			tier_color = FLOW_STABLE
+			tier_name = "STABLE"
+		1:
+			tier_color = FLOW_CHARGED
+			tier_name = "CHARGED"
+		2:
+			tier_color = FLOW_OVERDRIVE
+			tier_name = "OVERDRIVE"
+		3:
+			tier_color = FLOW_RIFTSTATE
+			tier_name = "RIFTSTATE"
+		_:
+			tier_color = FLOW_STABLE
+			tier_name = "STABLE"
+
+	_flow_bar.color = tier_color
+	_flow_tier_label.text = tier_name
+	_flow_tier_label.add_theme_color_override("font_color", tier_color)
+
+
+func update_speed(speed: float) -> void:
+	_speed_label.text = "%d km/h" % int(speed)
+
+
+func update_combo(count: int) -> void:
+	if count <= 1:
+		_combo_label.text = ""
+	else:
+		_combo_label.text = "x%d" % count
+		# Quick pop animation
+		var tw := create_tween()
+		_combo_label.scale = Vector2(1.3, 1.3)
+		tw.tween_property(_combo_label, "scale", Vector2.ONE, 0.2).set_ease(Tween.EASE_OUT)
+
+
+func update_objective(text: String) -> void:
+	_objective_label.text = text
+
+
+func _format_score(score: int) -> String:
+	var s: String = str(score)
+	var result: String = ""
+	var count: int = 0
+	for i in range(s.length() - 1, -1, -1):
+		if count > 0 and count % 3 == 0:
+			result = "," + result
+		result = s[i] + result
+		count += 1
+	return result
