@@ -66,7 +66,7 @@ func _build_ui() -> void:
 	add_child(top)
 
 	var back_btn := Button.new()
-	back_btn.text = "← BACK"
+	back_btn.text = "BACK"
 	back_btn.custom_minimum_size = Vector2(100, 40)
 	_style_btn(back_btn, COL_DIM)
 	back_btn.pressed.connect(func() -> void:

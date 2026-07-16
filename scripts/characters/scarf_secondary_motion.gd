@@ -11,7 +11,12 @@ var _last_player_speed: float = 0.0
 func _process(delta: float) -> void:
 	if skeleton == null or scarf_bone < 0:
 		return
-	var speed := GameState.current_speed if GameState else 10.0
+	var speed := 10.0
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree:
+		var game_state := tree.root.get_node_or_null("GameState")
+		if game_state:
+			speed = float(game_state.get("current_speed"))
 	var target_rot := Vector3(
 		deg_to_rad(15.0 + speed * 0.8),
 		sin(Time.get_ticks_msec() * 0.004) * 0.15,

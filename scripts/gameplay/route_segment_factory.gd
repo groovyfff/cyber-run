@@ -18,6 +18,11 @@ static var TEMPLATE_IDS: Array[String] = [
 ]
 
 static func build_segment(template_id: String, district: int, length: float = SEGMENT_LENGTH) -> Node3D:
+	# Resolve the endless alias before allocating a scene tree. Resolving it in
+	# the match below used to abandon a fully allocated platform and its RIDs.
+	if template_id == "endless_variety":
+		var candidates := TEMPLATE_IDS.filter(func(id: String): return id != "endless_variety")
+		return build_segment(candidates[randi() % candidates.size()], district, length)
 	var root := Node3D.new()
 	root.name = "Segment_" + template_id
 	root.set_meta("template_id", template_id)
@@ -113,9 +118,7 @@ static func build_segment(template_id: String, district: int, length: float = SE
 		"tutorial_slide":
 			root.add_child(_offset_z(SegmentBuilder.create_obstacle_barrier(0, 2.6), -15.0))
 		"endless_variety":
-			var pick := TEMPLATE_IDS[randi() % (TEMPLATE_IDS.size() - 1)]
-			if pick != "endless_variety":
-				return build_segment(pick, district, length)
+			pass
 		_:
 			root.add_child(_offset_z(SegmentBuilder.create_shard_pickup(0, 1.0), -20.0))
 
@@ -255,6 +258,9 @@ static func _on_area_body_entered(body: Node3D, area: Area3D) -> void:
 		if gs:
 			gs.add_flow(8.0)
 			gs.add_score(200)
+	elif area.has_meta("wall_run_side"):
+		if body.has_method("start_wall_run"):
+			body.start_wall_run(int(area.get_meta("wall_run_side", 0)))
 	elif area.get_meta("obstacle_type", "") != "":
 		if body.has_method("handle_obstacle_hit"):
 			body.handle_obstacle_hit(area)

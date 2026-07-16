@@ -691,7 +691,9 @@ static func create_wall_run_zone(side: int, length: float = 10.0, z_start: float
 	var root := Node3D.new()
 	root.name = "WallRunZone"
 	
-	var x_pos: float = float(side) * (LANE_WIDTH * 1.5 + 1.0)
+	# Keep the wall outside the track while overlapping its trigger with the
+	# outer playable lane. The previous +/-5.5 position was unreachable.
+	var x_pos: float = float(side) * (LANE_WIDTH + 1.0)
 	
 	# Visual wall
 	var mesh := MeshInstance3D.new()

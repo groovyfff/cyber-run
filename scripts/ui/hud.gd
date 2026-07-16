@@ -20,6 +20,7 @@ const COL_AMBER  := Color("#ffa726")
 # ─── Node references ─────────────────────────────────────────────
 var _score_label: Label
 var _shards_label: Label
+var _health_label: Label
 var _flow_bar: ColorRect
 var _flow_bg: ColorRect
 var _flow_tier_label: Label
@@ -106,10 +107,18 @@ func _build_top_bar(parent: Control) -> void:
 	_shards_label.add_theme_font_size_override("font_size", 22)
 	_shards_label.add_theme_color_override("font_color", COL_ACCENT)
 	shards_container.add_child(_shards_label)
+	var health_space := Control.new()
+	health_space.custom_minimum_size.x = 18
+	shards_container.add_child(health_space)
+	_health_label = Label.new()
+	_health_label.text = "INTEGRITY 5/5"
+	_health_label.add_theme_font_size_override("font_size", 16)
+	_health_label.add_theme_color_override("font_color", Color("#52e391"))
+	shards_container.add_child(_health_label)
 
 	# ─── Pause button (top-right) ───
 	_pause_btn = Button.new()
-	_pause_btn.text = "❚❚"
+	_pause_btn.text = "PAUSE"
 	_pause_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_pause_btn.position = Vector2(-60, 8)
 	_pause_btn.custom_minimum_size = Vector2(48, 48)
@@ -233,6 +242,11 @@ func update_score(score: int) -> void:
 
 func update_shards(count: int) -> void:
 	_shards_label.text = str(count)
+
+
+func update_health(current: int, maximum: int) -> void:
+	_health_label.text = "INTEGRITY %d/%d" % [current, maximum]
+	_health_label.add_theme_color_override("font_color", Color("#52e391") if current > 2 else Color("#ff526b"))
 
 
 func update_flow(value: float, tier: int) -> void:

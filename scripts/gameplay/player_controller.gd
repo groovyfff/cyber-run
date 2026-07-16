@@ -41,6 +41,7 @@ signal state_changed(old_state: PlayerState, new_state: PlayerState)
 signal lane_changed(new_lane: int)
 signal player_hit(damage: int)
 signal player_defeated()
+signal health_changed(current: int, maximum: int)
 
 # ---------------------------------------------------------------------------
 # Lane Properties
@@ -66,8 +67,8 @@ var move_speed: float = 15.0
 # ---------------------------------------------------------------------------
 var is_invincible: bool = false
 var combo_count: int = 0
-var max_health: int = 3
-var current_health: int = 3
+var max_health: int = 5
+var current_health: int = 5
 var _defeat_emitted: bool = false
 
 # ---------------------------------------------------------------------------
@@ -86,6 +87,7 @@ var _animator: CharacterAnimator
 var _lane_dir: int = 0
 var _hitstop_remaining: float = 0.0
 var _vfx_root: Node3D
+var _health_recovery_time := 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -197,6 +199,12 @@ func _physics_process(delta: float) -> void:
 
 	move_speed = GameState.current_speed
 	_state_timer += step
+	if current_health < max_health and current_health > 0:
+		_health_recovery_time += step
+		if _health_recovery_time >= 12.0:
+			_health_recovery_time = 0.0
+			current_health += 1
+			health_changed.emit(current_health, max_health)
 
 	# --- Input Handling ---
 	_handle_input()
@@ -361,6 +369,16 @@ func start_filament() -> void:
 	enter_state(PlayerState.FILAMENT_PULL)
 
 
+func start_wall_run(side: int) -> void:
+	if side == 0 or current_state in [PlayerState.DEFEAT, PlayerState.VICTORY]:
+		return
+	target_lane = -1 if side < 0 else 1
+	current_lane = target_lane
+	position.x = float(target_lane) * lane_width
+	velocity.y = 1.5
+	enter_state(PlayerState.WALL_RUN_LEFT if side < 0 else PlayerState.WALL_RUN_RIGHT)
+
+
 func start_dodge() -> void:
 	if current_state == PlayerState.DEFEAT or current_state == PlayerState.VICTORY:
 		return
@@ -382,9 +400,11 @@ func apply_hit(damage: int) -> void:
 	if is_invincible:
 		return
 	combo_count = 0
+	current_health -= 1
+	_health_recovery_time = 0.0
+	health_changed.emit(current_health, max_health)
 	player_hit.emit(damage)
 	GameState.reduce_flow(15.0)
-	current_health -= 1
 	if current_health <= 0:
 		if not _defeat_emitted:
 			_defeat_emitted = true

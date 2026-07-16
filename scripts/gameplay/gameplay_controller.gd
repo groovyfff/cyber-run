@@ -71,6 +71,7 @@ func _setup_player() -> void:
 
 	player.add_to_group("player")
 	player.player_hit.connect(_on_player_hit)
+	player.health_changed.connect(_hud_health_changed)
 	player.player_defeated.connect(_on_player_defeated)
 	player.lane_changed.connect(_on_lane_changed)
 	player.state_changed.connect(_on_player_state_changed)
@@ -120,6 +121,7 @@ func _setup_hud() -> void:
 	combat.combo_updated.connect(_on_combo_changed)
 
 	_update_hud_objective()
+	_hud.update_health(player.current_health, player.max_health)
 
 
 func _setup_touch() -> void:
@@ -213,7 +215,7 @@ func _physics_process(delta: float) -> void:
 	if _boss and is_instance_valid(_boss) and not _boss_defeated:
 		# Boss encounters remain staged a readable distance ahead while the route
 		# continues moving beneath the player.
-		_boss.global_position = Vector3(0.0, 0.0, player.global_position.z - 13.0)
+		_boss.global_position = Vector3(0.0, 0.0, player.global_position.z - 9.0)
 
 
 func _check_mission_progress() -> void:
@@ -227,7 +229,10 @@ func _check_mission_progress() -> void:
 		return
 
 	if not _is_boss_mission and dist >= _mission_distance:
-		if not GameState.is_tutorial or MissionManager.check_objectives():
+		if MissionManager.is_daily_mode:
+			if MissionManager.check_objectives():
+				_complete_run(true)
+		elif not GameState.is_tutorial or MissionManager.check_objectives():
 			_complete_run(true)
 
 
@@ -345,10 +350,16 @@ func _show_results(success: bool) -> void:
 
 
 func _on_player_hit(_damage: int) -> void:
+	_hud.update_health(player.current_health, player.max_health)
 	flow_sys.reduce_flow(15.0)
 	AudioManager.play_sfx("hit")
 	if player.combo_count > _best_combo:
 		_best_combo = player.combo_count
+
+
+func _hud_health_changed(current: int, maximum: int) -> void:
+	if _hud:
+		_hud.update_health(current, maximum)
 
 
 func _on_player_defeated() -> void:
