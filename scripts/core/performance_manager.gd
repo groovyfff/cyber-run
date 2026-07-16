@@ -73,6 +73,9 @@ func set_quality_level(level: QualityLevel) -> void:
 
 
 func auto_adjust() -> void:
+	# Do not promote quality during boot before real frame samples exist.
+	if _frame_times.size() < 30:
+		return
 	var avg_fps := _average_fps()
 	if avg_fps < LOW_FPS_THRESHOLD and quality_level > QualityLevel.LOW:
 		set_quality_level((quality_level - 1) as QualityLevel)
@@ -130,4 +133,5 @@ func _apply_quality_settings() -> void:
 			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 		QualityLevel.HIGH:
 			vp.msaa_3d = Viewport.MSAA_4X
-			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+			# FXAA is unsupported by the Compatibility renderer used by WebGL.
+			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED

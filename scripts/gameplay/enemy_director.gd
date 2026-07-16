@@ -41,6 +41,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if GameState.current_state != GameState.State.GAMEPLAY or player == null:
 		return
+	if GameState.is_tutorial:
+		return
 	_update_intensity()
 	_cleanup_inactive()
 	_spawn_timer += delta

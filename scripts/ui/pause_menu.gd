@@ -37,14 +37,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build_ui() -> void:
 	_root = Control.new()
 	_root.name = "PauseRoot"
-	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	# Dark overlay
 	var overlay := ColorRect.new()
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.color = Color(0, 0, 0, 0.7)
 	_root.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	# Center panel
 	var panel := PanelContainer.new()

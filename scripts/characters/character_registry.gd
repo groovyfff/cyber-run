@@ -84,7 +84,7 @@ func _make_ember_relay() -> CharacterData:
 	c.passive_description = "Defeating enemies grants 25% more Flow."
 	c.active_ability_name = "Ignition Pulse"
 	c.active_description = "AoE burst dealing 30 damage to all nearby enemies. Cooldown 15s."
-	c.unlock_cost = 500
+	c.unlock_cost = 50
 	c.is_unlocked = false
 	c.level = 1
 	return c
@@ -95,9 +95,9 @@ func _make_halcyon() -> CharacterData:
 	c.id = "halcyon"
 	c.display_name = "Halcyon"
 	c.description = "An ex-enforcer whose shields are as legendary as his calm under fire."
-	c.color_primary = Color(0.3, 0.7, 1.0)     # Sky blue
-	c.color_secondary = Color(0.8, 0.85, 0.9)  # Silver
-	c.color_accent = Color(0.2, 0.4, 1.0)      # Deep blue
+	c.color_primary = Color(0.88, 0.9, 0.94)
+	c.color_secondary = Color(0.05, 0.1, 0.22)
+	c.color_accent = Color(0.93, 0.7, 0.22)
 	c.base_speed_modifier = 0.95
 	c.jump_modifier = 1.05
 	c.passive_ability_name = "Aegis Protocol"
@@ -115,9 +115,9 @@ func _make_pulse_warden() -> CharacterData:
 	c.id = "pulse_warden"
 	c.display_name = "Pulse Warden"
 	c.description = "Military-grade precision meets street-level instinct. Every step is calculated."
-	c.color_primary = Color(0.1, 0.8, 0.3)     # Green
-	c.color_secondary = Color(0.05, 0.15, 0.1) # Dark green
-	c.color_accent = Color(0.6, 1.0, 0.4)      # Lime
+	c.color_primary = Color(0.55, 0.28, 0.88)
+	c.color_secondary = Color(0.24, 0.29, 0.36)
+	c.color_accent = Color(0.78, 0.55, 1.0)
 	c.base_speed_modifier = 1.0
 	c.jump_modifier = 1.1
 	c.passive_ability_name = "Tactical Scan"
@@ -135,9 +135,9 @@ func _make_drift_echo() -> CharacterData:
 	c.id = "drift_echo"
 	c.display_name = "Drift Echo"
 	c.description = "A digital ghost who exists in the space between data packets. She is the lag you feel."
-	c.color_primary = Color(0.7, 0.3, 1.0)     # Purple
-	c.color_secondary = Color(0.1, 0.05, 0.2)  # Dark violet
-	c.color_accent = Color(1.0, 0.5, 0.9)      # Pink
+	c.color_primary = Color(0.18, 0.9, 0.86)
+	c.color_secondary = Color(0.015, 0.025, 0.035)
+	c.color_accent = Color(0.45, 1.0, 0.94)
 	c.base_speed_modifier = 1.05
 	c.jump_modifier = 1.0
 	c.passive_ability_name = "Phase Shift"
@@ -155,9 +155,9 @@ func _make_vector_crown() -> CharacterData:
 	c.id = "vector_crown"
 	c.display_name = "Vector Crown"
 	c.description = "The last architect of the old skyline. His will reshapes geometry itself."
-	c.color_primary = Color(1.0, 0.85, 0.0)    # Gold
-	c.color_secondary = Color(0.2, 0.15, 0.05) # Dark bronze
-	c.color_accent = Color(1.0, 1.0, 1.0)      # White
+	c.color_primary = Color(0.08, 0.36, 0.2)
+	c.color_secondary = Color(0.42, 0.25, 0.1)
+	c.color_accent = Color(0.55, 1.0, 0.52)
 	c.base_speed_modifier = 0.9
 	c.jump_modifier = 1.15
 	c.passive_ability_name = "Architect's Eye"

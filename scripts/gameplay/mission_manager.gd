@@ -17,7 +17,17 @@ var _objective_trackers: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	ensure_missions_loaded()
+
+
+func ensure_missions_loaded() -> bool:
+	if missions.size() == 15:
+		return true
 	_load_missions_from_data()
+	if missions.size() != 15:
+		push_error("MissionManager: expected 15 canonical missions, loaded %d" % missions.size())
+		return false
+	return true
 
 
 func _load_missions_from_data() -> void:

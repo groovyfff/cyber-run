@@ -40,20 +40,25 @@ func _ready() -> void:
 	PlatformBridge.gameplay_start()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		if GameState.current_state == GameState.State.GAMEPLAY:
+			# Defer creation so the PauseMenu cannot receive the same Escape event
+			# that opened it and immediately resume in a re-entrant input dispatch.
+			call_deferred("_on_pause_requested")
+		get_viewport().set_input_as_handled()
+
+
 func _setup_player() -> void:
 	var char_id: String = GameState.current_character
 	var mesh_root := player.get_node("PlayerMesh") as Node3D
 	for c in mesh_root.get_children():
 		c.queue_free()
 
-	var rig: Node3D
-	if char_id == "kestrel_9" or not _use_debug_primitives():
-		rig = ModularHeroBuilder.build(char_id)
-		var animator := rig.get_node_or_null("CharacterAnimator") as CharacterAnimator
-		if animator:
-			player.set_animator(animator)
-	else:
-		rig = CharacterModelBuilder.build_character(char_id)
+	var rig: Node3D = ModularHeroBuilder.build(char_id)
+	var animator := rig.get_node_or_null("CharacterAnimator") as CharacterAnimator
+	if animator:
+		player.set_animator(animator)
 	rig.name = "CharacterModel"
 	mesh_root.add_child(rig)
 
@@ -156,30 +161,10 @@ func _physics_process(delta: float) -> void:
 
 	_check_mission_progress()
 	_check_boss_spawn()
-
-
-func _publish_web_state() -> void:
-	var boss_id := ""
-	var boss_phase := -1
-	if _boss:
-		boss_id = _boss.boss_name if _boss.get("boss_name") else "boss"
-		if _boss.get("current_phase") != null:
-			boss_phase = int(_boss.current_phase)
-	var payload := {
-		"scene": "Gameplay",
-		"game_mode": "endless" if MissionManager.is_endless_mode else "mission",
-		"mission_id": MissionManager.get_current_mission().get("id", ""),
-		"game_state": GameState.State.keys()[GameState.current_state],
-		"player_state": player.PlayerState.keys()[player.current_state] if player else "",
-		"player_spawned": true,
-		"paused": GameState.current_state == GameState.State.PAUSED or get_tree().paused,
-		"boss_id": boss_id,
-		"boss_phase": boss_phase,
-		"results_visible": GameState.current_state == GameState.State.RESULTS,
-		"distance": GameState.distance_traveled,
-		"qa_enabled": true,
-	}
-	JavaScriptBridge.eval("window.__aetherlineState = %s;" % JSON.stringify(payload))
+	if _boss and is_instance_valid(_boss) and not _boss_defeated:
+		# Boss encounters remain staged a readable distance ahead while the route
+		# continues moving beneath the player.
+		_boss.global_position = Vector3(0.0, 0.0, player.global_position.z - 13.0)
 
 
 func _check_mission_progress() -> void:
@@ -191,7 +176,8 @@ func _check_mission_progress() -> void:
 		return
 
 	if not _is_boss_mission and dist >= _mission_distance:
-		_complete_run(true)
+		if not GameState.is_tutorial or MissionManager.check_objectives():
+			_complete_run(true)
 
 
 func _check_boss_spawn() -> void:
@@ -261,6 +247,7 @@ func _show_results(success: bool) -> void:
 
 	var mission := MissionManager.get_current_mission()
 	results.show_results({
+		"success": success,
 		"mission_name": mission.get("name", "Run"),
 		"score": GameState.score,
 		"shards": GameState.aether_shards + mission.get("reward_shards", 0) if success else GameState.aether_shards,
@@ -308,6 +295,7 @@ func _on_player_defeated() -> void:
 func _on_lane_changed(_lane: int) -> void:
 	MissionManager.update_objective("lane_change", 1)
 	flow_sys.add_flow(2.0, "lane")
+	_update_hud_objective()
 
 
 func _on_player_state_changed(_old, new_state) -> void:
@@ -323,10 +311,26 @@ func _on_player_state_changed(_old, new_state) -> void:
 			AudioManager.play_sfx("perfect_dodge")
 		player.PlayerState.FILAMENT_PULL:
 			MissionManager.update_objective("filament", 1)
+			_damage_active_boss(16.0)
 		player.PlayerState.ATTACK:
-			combat.perform_attack()
+			if not _damage_active_boss(10.0):
+				combat.perform_attack()
 		player.PlayerState.FINISHER:
 			MissionManager.update_objective("finisher", 1)
+	_update_hud_objective()
+
+
+func _damage_active_boss(amount: float) -> bool:
+	if _boss == null or not is_instance_valid(_boss) or _boss_defeated:
+		return false
+	if not _boss.get("is_active"):
+		return true
+	if _boss.has_method("take_damage"):
+		_boss.take_damage(amount)
+		AudioManager.play_sfx("enemy_hit")
+		GameState.add_score(int(amount * 5.0))
+		return true
+	return false
 
 
 func _on_pause_requested() -> void:
@@ -338,6 +342,7 @@ func _on_pause_requested() -> void:
 	_pause_menu = PauseScript.new()
 	add_child(_pause_menu)
 	_pause_menu.resumed.connect(_on_resume)
+	_pause_menu.restart_requested.connect(_on_restart)
 	_pause_menu.quit_to_menu_requested.connect(_on_quit_to_menu)
 	_pause_menu.show_menu()
 
@@ -353,6 +358,13 @@ func _on_resume() -> void:
 func _on_quit_to_menu() -> void:
 	PlatformBridge.gameplay_stop()
 	get_tree().change_scene_to_file("res://scenes/menus/menu_root.tscn")
+
+
+func _on_restart() -> void:
+	PlatformBridge.gameplay_stop()
+	get_tree().paused = false
+	GameState.reset_run()
+	get_tree().reload_current_scene()
 
 
 func _on_run_reset() -> void:
@@ -373,8 +385,8 @@ func _get_district() -> int:
 func _format_objectives() -> Array:
 	var lines: Array = []
 	for obj in MissionManager.mission_objectives:
-		var mark := "✓" if obj.get("completed", false) else "○"
-		lines.append("%s %s" % [mark, obj.get("description", "")])
+		var mark := "DONE" if obj.get("completed", false) else "MISS"
+		lines.append("%s  %s" % [mark, obj.get("description", "")])
 	return lines
 
 
@@ -396,60 +408,3 @@ func on_enemy_defeated() -> void:
 	GameState.add_score(100)
 	flow_sys.add_flow(5.0, "kill")
 	_update_hud_objective()
-
-
-func _use_debug_primitives() -> bool:
-	return OS.is_debug_build() and SaveManager.get_value("debug_primitive_models", false)
-
-
-func qa_force_complete(success: bool) -> void:
-	if not QABridge.enabled:
-		return
-	if success:
-		var mission := MissionManager.get_current_mission()
-		if not mission.is_empty():
-			GameState.distance_traveled = mission.get("target_distance", 300.0) + 10.0
-		if _is_boss_mission and _boss and not _boss_defeated:
-			qa_defeat_boss()
-		_complete_run(true)
-	else:
-		_complete_run(false)
-
-
-func qa_defeat_boss() -> bool:
-	if _boss == null:
-		return false
-	if _boss.has_method("take_damage"):
-		_boss.take_damage(99999.0)
-	_boss_defeated = true
-	return true
-
-
-func qa_advance_boss_phase() -> bool:
-	if _boss == null or not _boss.has_method("take_damage"):
-		return false
-	var max_hp: float = _boss.max_health if _boss.get("max_health") else 300.0
-	_boss.take_damage(max_hp * 0.34)
-	return true
-
-
-func qa_spawn_boss_now() -> void:
-	if _boss == null:
-		_spawn_boss()
-
-
-func qa_force_pause() -> void:
-	if GameState.current_state == GameState.State.PAUSED:
-		return
-	_on_pause_requested()
-
-
-func qa_force_resume() -> void:
-	if GameState.current_state != GameState.State.PAUSED:
-		return
-	_on_resume()
-
-
-func qa_enable_touch_hud() -> void:
-	if _touch_controls and _touch_controls.has_method("qa_force_visible"):
-		_touch_controls.qa_force_visible()

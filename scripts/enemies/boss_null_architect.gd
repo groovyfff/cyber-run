@@ -103,6 +103,8 @@ func _fracture_zone_attack() -> void:
 			var mat: StandardMaterial3D = child.material_override
 			if mat:
 				mat.emission_energy_multiplier = 4.0
+	if player_ref and int(player_ref.target_lane) in fracture_zones and player_ref.has_method("apply_hit"):
+		player_ref.apply_hit(1)
 	
 	await get_tree().create_timer(2.0).timeout
 	
@@ -178,6 +180,8 @@ func _collapse_platform_attack() -> void:
 	for child in get_children():
 		if child.name == "CollapseTelegraph":
 			child.queue_free()
+	if player_ref and int(player_ref.target_lane) in collapsing_platforms and player_ref.has_method("apply_hit"):
+		player_ref.apply_hit(1)
 	
 	await get_tree().create_timer(2.0).timeout
 	collapsing_platforms.clear()

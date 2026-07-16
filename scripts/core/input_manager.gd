@@ -47,7 +47,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_process_touch_input(event)
 
 	# Auto-buffer mapped actions on press
-	for action_name: String in ["jump", "slide", "attack", "filament", "dodge"]:
+	for action_name: String in ["move_left", "move_right", "jump", "slide", "attack", "filament", "dodge"]:
 		if event.is_action_pressed(action_name):
 			buffer_action(action_name)
 
@@ -107,7 +107,10 @@ func _update_coyote(delta: float) -> void:
 # Touch / Swipe
 # ---------------------------------------------------------------------------
 func _detect_touch() -> bool:
-	return OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("mobile")
+	# The gameplay TouchControls layer owns gesture routing so touches that begin
+	# over action buttons cannot leak into lane/jump input. Keeping a second
+	# global recognizer enabled would enqueue every swipe twice.
+	return false
 
 
 func _process_touch_input(event: InputEvent) -> void:

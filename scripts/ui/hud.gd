@@ -58,9 +58,9 @@ func _process(delta: float) -> void:
 func _build_ui() -> void:
 	var root := Control.new()
 	root.name = "HUDRoot"
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_build_top_bar(root)
 	_build_flow_meter(root)

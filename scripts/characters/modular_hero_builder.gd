@@ -16,28 +16,28 @@ const PALETTES: Dictionary = {
 		"visor": Color(1.0, 0.5, 0.0),
 	},
 	"halcyon": {
-		"body": Color(0.55, 0.62, 0.72),
-		"accent": Color(0.3, 0.7, 1.0),
-		"dark": Color(0.25, 0.3, 0.38),
-		"visor": Color(0.2, 0.5, 1.0),
+		"body": Color(0.82, 0.86, 0.9),
+		"accent": Color(0.93, 0.7, 0.22),
+		"dark": Color(0.05, 0.1, 0.22),
+		"visor": Color(0.25, 0.7, 1.0),
 	},
 	"pulse_warden": {
-		"body": Color(0.12, 0.22, 0.14),
-		"accent": Color(0.1, 0.8, 0.3),
-		"dark": Color(0.05, 0.12, 0.08),
-		"visor": Color(0.6, 1.0, 0.4),
+		"body": Color(0.25, 0.2, 0.34),
+		"accent": Color(0.62, 0.32, 0.95),
+		"dark": Color(0.23, 0.28, 0.34),
+		"visor": Color(0.78, 0.55, 1.0),
 	},
 	"drift_echo": {
-		"body": Color(0.14, 0.08, 0.22),
-		"accent": Color(0.7, 0.3, 1.0),
-		"dark": Color(0.08, 0.04, 0.14),
-		"visor": Color(1.0, 0.5, 0.9),
+		"body": Color(0.03, 0.12, 0.15),
+		"accent": Color(0.18, 0.9, 0.86),
+		"dark": Color(0.015, 0.025, 0.035),
+		"visor": Color(0.45, 1.0, 0.94),
 	},
 	"vector_crown": {
-		"body": Color(0.22, 0.18, 0.08),
-		"accent": Color(1.0, 0.85, 0.0),
-		"dark": Color(0.12, 0.1, 0.04),
-		"visor": Color(1.0, 1.0, 0.85),
+		"body": Color(0.08, 0.24, 0.16),
+		"accent": Color(0.58, 0.38, 0.16),
+		"dark": Color(0.035, 0.08, 0.055),
+		"visor": Color(0.55, 1.0, 0.52),
 	},
 }
 
@@ -55,10 +55,11 @@ static func build(character_id: String) -> Node3D:
 	var body := MeshInstance3D.new()
 	body.name = "SkinnedBody"
 	body.mesh = mesh
-	body.skin = _make_skin(skel)
+	# body.skin is assigned after the node enters the assembled rig tree below.
 	body.material_override = _hero_material(palette)
 	root.add_child(body)
 	body.skeleton = body.get_path_to(skel)
+	body.skin = skel.create_skin_from_rest_transforms()
 
 	_add_character_attachments(skel, character_id, palette)
 
@@ -77,16 +78,10 @@ static func build(character_id: String) -> Node3D:
 	return root
 
 
-static func _make_skin(skel: Skeleton3D) -> Skin:
-	var skin := Skin.new()
-	for i in skel.get_bone_count():
-		skin.add_bind(i, skel.get_bone_rest(i))
-	return skin
-
-
 static func _hero_material(palette: Dictionary) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = palette.get("body", Color.WHITE)
+	m.albedo_color = Color.WHITE
+	m.vertex_color_use_as_albedo = true
 	m.metallic = 0.35
 	m.roughness = 0.42
 	m.rim_enabled = true

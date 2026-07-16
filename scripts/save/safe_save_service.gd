@@ -176,6 +176,7 @@ func get_value(key: String, default: Variant = null) -> Variant:
 
 func set_value(key: String, value: Variant) -> void:
 	save_data[key] = value
+	save_game()
 
 func has_key(key: String) -> bool:
 	return save_data.has(key)

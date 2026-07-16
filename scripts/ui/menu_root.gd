@@ -6,28 +6,10 @@ var _screens: Dictionary = {}
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	PlatformBridge.loading_stop()
 	GameState.change_state(GameState.State.MENU)
 	_show_screen("main_menu")
-
-
-func _process(_delta: float) -> void:
-	if OS.has_feature("web"):
-		_publish_web_state()
-
-
-func _publish_web_state() -> void:
-	var screen_name := ""
-	if _current_screen:
-		screen_name = _current_screen.name
-	var payload := {
-		"scene": "MenuRoot",
-		"menu_screen": screen_name,
-		"game_state": GameState.State.keys()[GameState.current_state],
-		"qa_enabled": true,
-	}
-	JavaScriptBridge.eval("window.__aetherlineState = %s;" % JSON.stringify(payload))
 
 
 func _show_screen(screen_name: String) -> void:

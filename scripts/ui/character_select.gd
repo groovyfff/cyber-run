@@ -20,12 +20,20 @@ var _registry := CharacterRegistry.new()
 var _scroll_container: ScrollContainer
 var _cards_container: HBoxContainer
 var _selected_id: String = "kestrel_9"
+var _preview_roots: Array[Node3D] = []
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_selected_id = SaveManager.get_value("selected_character", "kestrel_9")
 	_load_characters()
 	_build_ui()
+
+
+func _process(delta: float) -> void:
+	for preview in _preview_roots:
+		if is_instance_valid(preview):
+			preview.rotation.y += delta * 0.35
 
 
 func _load_characters() -> void:
@@ -38,6 +46,7 @@ func _load_characters() -> void:
 			"passive": cd.passive_ability_name + ": " + cd.passive_description,
 			"active": cd.active_ability_name + ": " + cd.active_description,
 			"cost": cd.unlock_cost,
+			"level": SaveManager.get_value("character_levels", {}).get(cd.id, 1),
 		})
 
 
@@ -45,9 +54,9 @@ func _load_characters() -> void:
 func _build_ui() -> void:
 	# Background
 	var bg := ColorRect.new()
-	bg.set_anchors_preset(PRESET_FULL_RECT)
 	bg.color = COL_BG
 	add_child(bg)
+	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 	# Top bar
 	var top := HBoxContainer.new()
@@ -74,7 +83,6 @@ func _build_ui() -> void:
 
 	# Scroll container for cards
 	_scroll_container = ScrollContainer.new()
-	_scroll_container.set_anchors_preset(PRESET_FULL_RECT)
 	_scroll_container.offset_top = 80
 	_scroll_container.offset_bottom = -20
 	_scroll_container.offset_left = 20
@@ -82,6 +90,11 @@ func _build_ui() -> void:
 	_scroll_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll_container)
+	_scroll_container.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_scroll_container.offset_top = 80
+	_scroll_container.offset_bottom = -20
+	_scroll_container.offset_left = 20
+	_scroll_container.offset_right = -20
 
 	_cards_container = HBoxContainer.new()
 	_cards_container.add_theme_constant_override("separation", 20)
@@ -120,13 +133,8 @@ func _create_card(data: Dictionary) -> void:
 	vbox.add_theme_constant_override("separation", 8)
 	card.add_child(vbox)
 
-	# Color preview rectangle
-	var color_preview := ColorRect.new()
-	color_preview.custom_minimum_size = Vector2(188, 100)
-	color_preview.color = data["color"] if unlocked else COL_DIM
-	if not unlocked:
-		color_preview.color.a = 0.3
-	vbox.add_child(color_preview)
+	var preview := _create_preview(str(data["id"]), unlocked)
+	vbox.add_child(preview)
 
 	# Character name
 	var name_label := Label.new()
@@ -135,6 +143,13 @@ func _create_card(data: Dictionary) -> void:
 	name_label.add_theme_font_size_override("font_size", 20)
 	name_label.add_theme_color_override("font_color", data["color"] if unlocked else COL_DIM)
 	vbox.add_child(name_label)
+
+	var level_label := Label.new()
+	level_label.text = "LEVEL %d%s" % [int(data["level"]), "  /  SELECTED" if data["id"] == _selected_id else ""]
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	level_label.add_theme_font_size_override("font_size", 11)
+	level_label.add_theme_color_override("font_color", COL_ACCENT if data["id"] == _selected_id else COL_DIM)
+	vbox.add_child(level_label)
 
 	# Passive ability
 	var passive_header := Label.new()
@@ -172,22 +187,80 @@ func _create_card(data: Dictionary) -> void:
 	# Action button or lock status
 	if unlocked:
 		var select_btn := Button.new()
-		select_btn.text = "SELECT"
+		select_btn.text = "SELECTED" if data["id"] == _selected_id else "SELECT"
+		select_btn.disabled = data["id"] == _selected_id
 		select_btn.custom_minimum_size = Vector2(180, 40)
 		_style_accent_btn(select_btn, data["color"])
 		select_btn.pressed.connect(func() -> void:
 			_selected_id = data["id"]
 			AudioManager.play_sfx("ui_click")
 			character_selected.emit(data["id"])
+			refresh_cards()
 		)
 		vbox.add_child(select_btn)
 	else:
-		var lock_label := Label.new()
-		lock_label.text = "🔒  %d Shards" % data["cost"]
-		lock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lock_label.add_theme_font_size_override("font_size", 16)
-		lock_label.add_theme_color_override("font_color", COL_AMBER)
-		vbox.add_child(lock_label)
+		var unlock_btn := Button.new()
+		unlock_btn.text = "UNLOCK  %d SHARDS" % data["cost"]
+		unlock_btn.disabled = int(SaveManager.get_value("aether_shards", 0)) < int(data["cost"])
+		unlock_btn.custom_minimum_size = Vector2(180, 40)
+		_style_accent_btn(unlock_btn, COL_AMBER)
+		unlock_btn.pressed.connect(_unlock_character.bind(str(data["id"]), int(data["cost"])))
+		vbox.add_child(unlock_btn)
+
+
+func _create_preview(character_id: String, unlocked: bool) -> SubViewportContainer:
+	var container := SubViewportContainer.new()
+	container.custom_minimum_size = Vector2(188, 140)
+	container.stretch = true
+	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	container.modulate = Color.WHITE if unlocked else Color(0.7, 0.72, 0.78, 0.82)
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(376, 280)
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	container.add_child(viewport)
+
+	var world := Node3D.new()
+	viewport.add_child(world)
+	var rig := ModularHeroBuilder.build(character_id)
+	rig.rotation.y = 0.15
+	world.add_child(rig)
+	_preview_roots.append(rig)
+
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-35, -25, 0)
+	light.light_energy = 1.4
+	world.add_child(light)
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(-1.5, 1.4, 2.0)
+	fill.light_color = Color(0.2, 0.75, 1.0)
+	fill.omni_range = 6.0
+	fill.light_energy = 2.0
+	world.add_child(fill)
+	var camera := Camera3D.new()
+	camera.position = Vector3(0, 1.05, 2.65)
+	camera.look_at_from_position(camera.position, Vector3(0, 0.92, 0), Vector3.UP)
+	camera.current = true
+	world.add_child(camera)
+	return container
+
+
+func _unlock_character(character_id: String, cost: int) -> void:
+	var shards := int(SaveManager.get_value("aether_shards", 0))
+	if shards < cost:
+		return
+	var unlocked: Array = SaveManager.get_value("characters_unlocked", ["kestrel_9"])
+	if character_id not in unlocked:
+		unlocked.append(character_id)
+	SaveManager.set_value("aether_shards", shards - cost)
+	SaveManager.set_value("characters_unlocked", unlocked)
+	_selected_id = character_id
+	GameState.current_character = character_id
+	SaveManager.set_value("selected_character", character_id)
+	AudioManager.play_sfx("mission_select")
+	character_selected.emit(character_id)
+	refresh_cards()
 
 
 ## ─── Helpers ─────────────────────────────────────────────────────
@@ -241,6 +314,7 @@ func _style_accent_btn(btn: Button, color: Color) -> void:
 
 
 func refresh_cards() -> void:
+	_preview_roots.clear()
 	for child in _cards_container.get_children():
 		child.queue_free()
 	for char_data in _characters:

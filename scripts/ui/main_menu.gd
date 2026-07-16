@@ -22,7 +22,7 @@ var _particle_rects: Array[ColorRect] = []
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_PASS
 	_build_background()
 	_build_particles()
@@ -44,15 +44,16 @@ func _build_background() -> void:
 	_bg_gradient.color = COL_BG
 	_bg_gradient.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_bg_gradient)
+	_bg_gradient.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 	# Animated overlay gradient
 	var overlay := ColorRect.new()
 	overlay.name = "GradientOverlay"
-	overlay.set_anchors_preset(PRESET_FULL_RECT)
 	overlay.color = COL_SECONDARY
 	overlay.color.a = 0.08
 	overlay.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 
 func _update_gradient() -> void:
@@ -64,9 +65,9 @@ func _update_gradient() -> void:
 func _build_particles() -> void:
 	var particle_container := Control.new()
 	particle_container.name = "Particles"
-	particle_container.set_anchors_preset(PRESET_FULL_RECT)
 	particle_container.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(particle_container)
+	particle_container.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 	for i in 20:
 		var p := ColorRect.new()
@@ -96,8 +97,8 @@ func _update_particles(delta: float) -> void:
 ## ─── Logo + Menu (single centered column) ─────────────────────────
 func _build_menu_column() -> void:
 	var center_wrap := CenterContainer.new()
-	center_wrap.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(center_wrap)
+	center_wrap.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -129,7 +130,7 @@ func _build_menu_column() -> void:
 	column.add_child(container)
 
 	var btn_data: Array[Dictionary] = [
-		{"text": "▶  PLAY", "signal": "play_pressed", "accent": true},
+		{"text": "PLAY", "signal": "play_pressed", "accent": true},
 		{"text": "MISSIONS", "signal": "missions_pressed", "accent": false},
 		{"text": "CHARACTERS", "signal": "characters_pressed", "accent": false},
 		{"text": "ENDLESS", "signal": "endless_pressed", "accent": false},

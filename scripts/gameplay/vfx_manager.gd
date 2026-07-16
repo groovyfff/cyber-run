@@ -32,9 +32,9 @@ static func create_hit_effect(pos: Vector3, color: Color = Color(1.0, 0.5, 0.0))
 	var timer := Timer.new()
 	timer.wait_time = 1.0
 	timer.one_shot = true
+	timer.autostart = true
 	timer.timeout.connect(particles.queue_free)
 	particles.add_child(timer)
-	timer.start()
 	
 	return particles
 
@@ -66,9 +66,9 @@ static func create_dodge_effect(pos: Vector3) -> GPUParticles3D:
 	var timer := Timer.new()
 	timer.wait_time = 0.8
 	timer.one_shot = true
+	timer.autostart = true
 	timer.timeout.connect(particles.queue_free)
 	particles.add_child(timer)
-	timer.start()
 	
 	return particles
 
@@ -100,9 +100,9 @@ static func create_shard_collect_effect(pos: Vector3) -> GPUParticles3D:
 	var timer := Timer.new()
 	timer.wait_time = 1.0
 	timer.one_shot = true
+	timer.autostart = true
 	timer.timeout.connect(particles.queue_free)
 	particles.add_child(timer)
-	timer.start()
 	
 	return particles
 
@@ -134,9 +134,9 @@ static func create_defeat_dissolve(pos: Vector3, color: Color = Color(0.8, 0.2, 
 	var timer := Timer.new()
 	timer.wait_time = 1.5
 	timer.one_shot = true
+	timer.autostart = true
 	timer.timeout.connect(particles.queue_free)
 	particles.add_child(timer)
-	timer.start()
 	
 	return particles
 
@@ -198,9 +198,9 @@ static func create_speed_lines(player_pos: Vector3, count: int = 6) -> Node3D:
 	var timer := Timer.new()
 	timer.wait_time = 0.3
 	timer.one_shot = true
+	timer.autostart = true
 	timer.timeout.connect(root.queue_free)
 	root.add_child(timer)
-	timer.start()
 	
 	return root
 

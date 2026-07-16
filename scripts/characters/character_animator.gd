@@ -99,13 +99,15 @@ func _get_overlay_pose() -> Dictionary:
 
 
 func _apply_pose(pose: Dictionary) -> void:
-	for bone_name in pose:
-		var idx := skeleton.find_bone(bone_name)
-		if idx < 0:
-			continue
-		var t: Transform3D = pose[bone_name]
-		skeleton.set_bone_pose_rotation(idx, t.basis.get_rotation_quaternion())
-		skeleton.set_bone_pose_position(idx, t.origin)
+	# Pose dictionaries contain animation offsets. Every bone must still receive
+	# its authored rest translation; otherwise bones omitted by a pose collapse
+	# to the skeleton origin in WebGL.
+	for idx in skeleton.get_bone_count():
+		var bone_name := skeleton.get_bone_name(idx)
+		var t: Transform3D = pose.get(bone_name, Transform3D.IDENTITY)
+		var rest := skeleton.get_bone_rest(idx)
+		skeleton.set_bone_pose_rotation(idx, rest.basis.get_rotation_quaternion() * t.basis.get_rotation_quaternion())
+		skeleton.set_bone_pose_position(idx, rest.origin + t.origin)
 
 
 func _read_current_pose() -> Dictionary:
@@ -114,7 +116,9 @@ func _read_current_pose() -> Dictionary:
 		var n := skeleton.get_bone_name(i)
 		var rot := skeleton.get_bone_pose_rotation(i)
 		var pos := skeleton.get_bone_pose_position(i)
-		pose[n] = Transform3D(Basis(rot), pos)
+		var rest := skeleton.get_bone_rest(i)
+		var offset_rot := rest.basis.get_rotation_quaternion().inverse() * rot
+		pose[n] = Transform3D(Basis(offset_rot), pos - rest.origin)
 	return pose
 
 

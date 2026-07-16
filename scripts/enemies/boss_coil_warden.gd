@@ -100,6 +100,8 @@ func _activate_lane_hazard(lanes: Array[int]) -> void:
 			if mat:
 				mat.albedo_color = Color(0.0, 0.5, 1.0, 0.6)
 				mat.emission_energy_multiplier = 3.0
+	if player_ref and int(player_ref.target_lane) in lanes and player_ref.has_method("apply_hit"):
+		player_ref.apply_hit(1)
 
 func _clear_lane_hazard() -> void:
 	electrified_lanes.clear()

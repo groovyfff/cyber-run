@@ -107,6 +107,8 @@ func _leap_attack() -> void:
 	await get_tree().create_timer(1.0).timeout
 	
 	# Execute leap
+	if player_ref and int(player_ref.target_lane) == leap_target_lane and player_ref.has_method("apply_hit"):
+		player_ref.apply_hit(1)
 	for child in get_children():
 		if child.name == "LeapTelegraph":
 			child.queue_free()
@@ -144,6 +146,8 @@ func _show_blade_telegraph(lanes: Array, fake_lanes: Array) -> void:
 		add_child(indicator)
 
 func _launch_blade_waves(lanes: Array[int]) -> void:
+	if player_ref and int(player_ref.target_lane) in lanes and player_ref.has_method("apply_hit"):
+		player_ref.apply_hit(1)
 	for child in get_children():
 		if child.name == "BladeTelegraph":
 			child.queue_free()

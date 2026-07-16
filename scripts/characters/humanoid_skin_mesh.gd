@@ -48,24 +48,30 @@ static func create_skeleton() -> Skeleton3D:
 static func build_body_mesh(skel: Skeleton3D, palette: Dictionary) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var body := palette.get("body", Color(0.18, 0.2, 0.24))
-	var accent := palette.get("accent", Color(0.0, 0.83, 1.0))
-	var dark := palette.get("dark", Color(0.1, 0.11, 0.13))
+	var body: Color = palette.get("body", Color(0.18, 0.2, 0.24))
+	var accent: Color = palette.get("accent", Color(0.0, 0.83, 1.0))
+	var dark: Color = palette.get("dark", Color(0.1, 0.11, 0.13))
 
-	_add_box_part(st, skel, Vector3(0, 1.15, 0), Vector3(0.42, 0.55, 0.22), ["spine", "chest"], body)
-	_add_box_part(st, skel, Vector3(0, 1.55, 0), Vector3(0.22, 0.24, 0.2), ["chest", "head"], body)
-	_add_box_part(st, skel, Vector3(0, 1.72, 0.06), Vector3(0.2, 0.08, 0.12), ["head"], dark)
-	_add_box_part(st, skel, Vector3(0, 1.73, 0.14), Vector3(0.16, 0.03, 0.02), ["head"], accent)
-	_add_box_part(st, skel, Vector3(-0.34, 1.45, 0), Vector3(0.14, 0.18, 0.16), ["shoulder_l", "chest"], body.darkened(0.1))
-	_add_box_part(st, skel, Vector3(0.36, 1.48, 0), Vector3(0.18, 0.2, 0.18), ["shoulder_r", "chest"], accent.darkened(0.35))
-	_add_capsule_part(st, skel, Vector3(-0.42, 1.05, 0), 0.1, 0.32, ["arm_l_u", "arm_l_l"], body)
-	_add_capsule_part(st, skel, Vector3(0.46, 1.02, 0.02), 0.11, 0.34, ["arm_r_u", "arm_r_l"], body)
-	_add_box_part(st, skel, Vector3(-0.44, 0.62, 0.02), Vector3(0.09, 0.12, 0.09), ["hand_l"], accent.darkened(0.2))
-	_add_box_part(st, skel, Vector3(0.48, 0.6, 0.04), Vector3(0.1, 0.13, 0.1), ["hand_r"], accent.darkened(0.15))
-	_add_capsule_part(st, skel, Vector3(-0.14, 0.72, 0), 0.12, 0.28, ["hip_l", "leg_l_u"], body.darkened(0.05))
-	_add_capsule_part(st, skel, Vector3(0.14, 0.72, 0), 0.12, 0.28, ["hip_r", "leg_r_u"], body.darkened(0.05))
-	_add_capsule_part(st, skel, Vector3(-0.14, 0.28, 0.03), 0.1, 0.28, ["leg_l_l", "foot_l"], dark)
-	_add_capsule_part(st, skel, Vector3(0.14, 0.28, 0.03), 0.1, 0.28, ["leg_r_l", "foot_r"], dark)
+	# A continuous armored silhouette: pelvis-to-rib torso, inset chest plate,
+	# helmet, two-piece limbs, articulated hands and forward boots.
+	_add_box_part(st, skel, Vector3(0, 1.14, 0), Vector3(0.5, 0.62, 0.26), ["spine", "chest"], body)
+	_add_box_part(st, skel, Vector3(0, 1.34, 0.145), Vector3(0.34, 0.28, 0.035), ["chest"], accent.darkened(0.35))
+	_add_box_part(st, skel, Vector3(0, 1.67, 0.01), Vector3(0.25, 0.3, 0.22), ["head"], body.darkened(0.08))
+	_add_box_part(st, skel, Vector3(0, 1.7, 0.135), Vector3(0.19, 0.055, 0.025), ["head"], accent)
+	_add_box_part(st, skel, Vector3(-0.33, 1.48, 0), Vector3(0.17, 0.2, 0.19), ["shoulder_l", "chest"], body.darkened(0.1))
+	_add_box_part(st, skel, Vector3(0.35, 1.5, 0), Vector3(0.2, 0.22, 0.2), ["shoulder_r", "chest"], accent.darkened(0.35))
+	_add_capsule_part(st, skel, Vector3(-0.4, 1.3, 0), 0.105, 0.3, ["arm_l_u"], body)
+	_add_capsule_part(st, skel, Vector3(-0.42, 1.02, 0.015), 0.09, 0.28, ["arm_l_l"], dark.lightened(0.08))
+	_add_capsule_part(st, skel, Vector3(0.43, 1.31, 0.02), 0.115, 0.31, ["arm_r_u"], body)
+	_add_capsule_part(st, skel, Vector3(0.45, 1.02, 0.035), 0.1, 0.29, ["arm_r_l"], dark.lightened(0.08))
+	_add_box_part(st, skel, Vector3(-0.42, 0.82, 0.055), Vector3(0.11, 0.15, 0.12), ["hand_l"], accent.darkened(0.2))
+	_add_box_part(st, skel, Vector3(0.45, 0.81, 0.07), Vector3(0.12, 0.16, 0.13), ["hand_r"], accent.darkened(0.15))
+	_add_capsule_part(st, skel, Vector3(-0.14, 0.67, 0), 0.125, 0.43, ["leg_l_u"], body.darkened(0.05))
+	_add_capsule_part(st, skel, Vector3(0.14, 0.67, 0), 0.125, 0.43, ["leg_r_u"], body.darkened(0.05))
+	_add_capsule_part(st, skel, Vector3(-0.14, 0.27, 0.025), 0.105, 0.36, ["leg_l_l"], dark)
+	_add_capsule_part(st, skel, Vector3(0.14, 0.27, 0.025), 0.105, 0.36, ["leg_r_l"], dark)
+	_add_box_part(st, skel, Vector3(-0.14, 0.08, 0.09), Vector3(0.18, 0.12, 0.3), ["foot_l"], dark.lightened(0.05))
+	_add_box_part(st, skel, Vector3(0.14, 0.08, 0.09), Vector3(0.18, 0.12, 0.3), ["foot_r"], dark.lightened(0.05))
 	_add_box_part(st, skel, Vector3(0.1, 1.35, -0.16), Vector3(0.08, 0.28, 0.04), ["scarf", "chest"], accent.darkened(0.25))
 	_add_box_part(st, skel, Vector3(-0.02, 1.28, -0.2), Vector3(0.06, 0.22, 0.03), ["scarf"], accent)
 
@@ -94,10 +100,6 @@ static func _add_capsule_part(
 		else:
 			bone_indices.append(0)
 			bone_weights.append(0.0)
-	for _i in range(4 - bones.size()):
-		bone_indices.append(0)
-		bone_weights.append(0.0)
-
 	for ring in range(segments):
 		var angle0 := float(ring) / float(segments) * TAU
 		var angle1 := float(ring + 1) / float(segments) * TAU
@@ -150,10 +152,6 @@ static func _add_box_part(
 		else:
 			bone_indices.append(0)
 			bone_weights.append(0.0)
-	for _i in range(4 - bones.size()):
-		bone_indices.append(0)
-		bone_weights.append(0.0)
-
 	for face in faces:
 		var n := _face_normal(corners, face)
 		for tri in [[0, 1, 2], [0, 2, 3]]:

@@ -66,6 +66,9 @@ var move_speed: float = 15.0
 # ---------------------------------------------------------------------------
 var is_invincible: bool = false
 var combo_count: int = 0
+var max_health: int = 3
+var current_health: int = 3
+var _defeat_emitted: bool = false
 
 # ---------------------------------------------------------------------------
 # State Machine
@@ -95,6 +98,10 @@ var _collision_shape: CollisionShape3D
 
 func _ready() -> void:
 	move_speed = GameState.base_speed
+	floor_snap_length = 0.45
+	floor_stop_on_slope = true
+	safe_margin = 0.04
+	current_health = max_health
 	_previous_x = position.x
 	_collision_shape = $CollisionShape3D
 	_stand_shape = CapsuleShape3D.new()
@@ -247,16 +254,21 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	GameState.distance_traveled += move_speed * step
+	if position.y < -8.0 and not _defeat_emitted:
+		_defeat_emitted = true
+		enter_state(PlayerState.DEFEAT)
+		player_defeated.emit()
 
 
 # ---------------------------------------------------------------------------
 # Input
 # ---------------------------------------------------------------------------
 func _handle_input() -> void:
-	# Lane changes (direct, not buffered)
-	if Input.is_action_just_pressed("move_left"):
+	# Lane changes use the same buffer as touch swipes so each input maps to one
+	# deterministic lane step and queued swipes survive short action states.
+	if InputManager.consume_buffered("move_left"):
 		change_lane(-1)
-	if Input.is_action_just_pressed("move_right"):
+	if InputManager.consume_buffered("move_right"):
 		change_lane(1)
 
 	# Buffered actions
@@ -366,6 +378,13 @@ func apply_hit(damage: int) -> void:
 	combo_count = 0
 	player_hit.emit(damage)
 	GameState.reduce_flow(15.0)
+	current_health -= 1
+	if current_health <= 0:
+		if not _defeat_emitted:
+			_defeat_emitted = true
+			enter_state(PlayerState.DEFEAT)
+			player_defeated.emit()
+		return
 	enter_state(PlayerState.HIT_REACTION)
 
 

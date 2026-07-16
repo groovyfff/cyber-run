@@ -27,7 +27,7 @@ static func build_segment(template_id: String, district: int, length: float = SE
 	root.add_child(platform)
 
 	# Side buildings for depth
-	for i in range(3):
+	for i in range(1):
 		var z := -float(i) * (length / 3.0) - 5.0
 		root.add_child(SegmentBuilder.create_building_decoration(district, -1, z))
 		root.add_child(SegmentBuilder.create_building_decoration(district, 1, z))

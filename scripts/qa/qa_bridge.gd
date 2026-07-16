@@ -315,6 +315,7 @@ func _collect_state() -> Dictionary:
 		scene_name = get_tree().current_scene.name
 
 	var player_state := ""
+	var player_lane := 0
 	var player_spawned := false
 	var boss_id := ""
 	var boss_phase := -1
@@ -332,6 +333,7 @@ func _collect_state() -> Dictionary:
 		if gp.get("player"):
 			player_spawned = true
 			player_state = gp.player.PlayerState.keys()[gp.player.current_state]
+			player_lane = int(gp.player.target_lane)
 		if gp.get("_boss") and gp._boss:
 			boss_id = gp._boss.boss_name if gp._boss.get("boss_name") else "boss"
 			if gp._boss.get("current_phase") != null:
@@ -348,6 +350,7 @@ func _collect_state() -> Dictionary:
 		"mission_id": mission_id,
 		"game_state": GameState.State.keys()[GameState.current_state],
 		"player_state": player_state,
+		"player_lane": player_lane,
 		"player_spawned": player_spawned,
 		"paused": paused,
 		"boss_id": boss_id,

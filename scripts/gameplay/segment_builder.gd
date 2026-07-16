@@ -116,7 +116,7 @@ static func add_foreground_kit(root: Node3D, district: int, length: float) -> vo
 	rng.seed = hash(str(district) + str(int(length)))
 
 	# Rooftop surface modules — three height variations
-	for i in range(3):
+	for i in range(1):
 		var mod := MeshInstance3D.new()
 		var mod_box := BoxMesh.new()
 		var mod_w := rng.randf_range(2.5, 4.5)
@@ -137,7 +137,7 @@ static func add_foreground_kit(root: Node3D, district: int, length: float) -> vo
 
 	# Edge barriers with facade variation
 	for side_i in [-1, 1]:
-		for f in range(3):
+		for f in range(1):
 			var facade := MeshInstance3D.new()
 			var fbox := BoxMesh.new()
 			var fh := rng.randf_range(1.2, 2.4)
@@ -155,7 +155,7 @@ static func add_foreground_kit(root: Node3D, district: int, length: float) -> vo
 
 	match district:
 		0: # Meridian Heights
-			for i in range(4):
+			for i in range(2):
 				var planter := MeshInstance3D.new()
 				var pbox := BoxMesh.new()
 				pbox.size = Vector3(1.2, 0.35, 0.8)
@@ -194,7 +194,7 @@ static func add_foreground_kit(root: Node3D, district: int, length: float) -> vo
 			solar.material_override = sm
 			root.add_child(solar)
 		1: # Foundry Arc
-			for i in range(3):
+			for i in range(2):
 				var vent := MeshInstance3D.new()
 				var vbox := BoxMesh.new()
 				vbox.size = Vector3(0.8, 0.3, 0.8)
@@ -232,7 +232,7 @@ static func add_foreground_kit(root: Node3D, district: int, length: float) -> vo
 			warn.material_override = wm
 			root.add_child(warn)
 		2: # Null Verge
-			for i in range(5):
+			for i in range(3):
 				var frag := MeshInstance3D.new()
 				var mesh_type := i % 3
 				var fmesh: Mesh
@@ -284,7 +284,7 @@ static func add_district_props(root: Node3D, district: int, length: float) -> vo
 	match district:
 		0:
 			# Solar panels + crane
-			for i in range(2):
+			for i in range(1):
 				var panel := MeshInstance3D.new()
 				var pbox := BoxMesh.new()
 				pbox.size = Vector3(2.0, 0.08, 1.2)
@@ -306,7 +306,7 @@ static func add_district_props(root: Node3D, district: int, length: float) -> vo
 			(crane.material_override as StandardMaterial3D).albedo_color = Color(0.9, 0.75, 0.2)
 			root.add_child(crane)
 		1:
-			for i in range(3):
+			for i in range(1):
 				var pipe := MeshInstance3D.new()
 				var cyl := CylinderMesh.new()
 				cyl.top_radius = 0.25
@@ -322,7 +322,7 @@ static func add_district_props(root: Node3D, district: int, length: float) -> vo
 				pipe.material_override = pipe_mat
 				root.add_child(pipe)
 		2:
-			for i in range(4):
+			for i in range(2):
 				var float_chunk := MeshInstance3D.new()
 				var fbox := BoxMesh.new()
 				fbox.size = Vector3(randf_range(1.5, 3.0), randf_range(0.5, 2.0), randf_range(1.0, 2.5))
@@ -359,7 +359,7 @@ static func create_building_decoration(district: int, side: int, z_pos: float) -
 	
 	# Windows (emissive strips)
 	var window_count := int(height / 3.0)
-	for i in range(min(window_count, 6)):
+	for i in range(min(window_count, 1)):
 		var window := MeshInstance3D.new()
 		var w_box := BoxMesh.new()
 		var w_width := width * 0.8

@@ -21,6 +21,8 @@ var _combo_label: Label
 var _flow_label: Label
 var _objectives_container: VBoxContainer
 var _buttons_container: VBoxContainer
+var _header_label: Label
+var _next_button: Button
 
 # Data
 var mission_name: String = ""
@@ -33,7 +35,7 @@ var _rewards_doubled: bool = false
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_build_ui()
 
 
@@ -41,10 +43,10 @@ func _ready() -> void:
 func _build_ui() -> void:
 	# Background
 	var bg := ColorRect.new()
-	bg.set_anchors_preset(PRESET_FULL_RECT)
 	bg.color = COL_BG
 	bg.color.a = 0.95
 	add_child(bg)
+	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 	# Center container
 	var center := VBoxContainer.new()
@@ -58,12 +60,12 @@ func _build_ui() -> void:
 	add_child(center)
 
 	# Mission complete header
-	var header := Label.new()
-	header.text = "MISSION COMPLETE"
-	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_theme_font_size_override("font_size", 28)
-	header.add_theme_color_override("font_color", COL_ACCENT)
-	center.add_child(header)
+	_header_label = Label.new()
+	_header_label.text = "MISSION COMPLETE"
+	_header_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_header_label.add_theme_font_size_override("font_size", 28)
+	_header_label.add_theme_color_override("font_color", COL_ACCENT)
+	center.add_child(_header_label)
 
 	# Mission name
 	var mission := Label.new()
@@ -113,13 +115,13 @@ func _build_ui() -> void:
 	_buttons_container.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(_buttons_container)
 
-	_add_action_button("NEXT MISSION", COL_ACCENT, func() -> void:
+	_next_button = _add_action_button("NEXT MISSION", COL_ACCENT, func() -> void:
 		next_mission_pressed.emit()
 	)
 	_add_action_button("RETRY", COL_TEXT, func() -> void:
 		retry_pressed.emit()
 	)
-	_add_action_button("▶ DOUBLE REWARDS (AD)", COL_AMBER, func() -> void:
+	_add_action_button("DOUBLE REWARDS (AD)", COL_AMBER, func() -> void:
 		if not _rewards_doubled:
 			double_rewards_pressed.emit()
 	)
@@ -149,7 +151,7 @@ func _add_stat_row(parent: VBoxContainer, label_text: String, value_text: String
 	return val
 
 
-func _add_action_button(text: String, color: Color, callback: Callable) -> void:
+func _add_action_button(text: String, color: Color, callback: Callable) -> Button:
 	var btn := Button.new()
 	btn.text = text
 	btn.custom_minimum_size = Vector2(300, 44)
@@ -182,10 +184,12 @@ func _add_action_button(text: String, color: Color, callback: Callable) -> void:
 		callback.call()
 	)
 	_buttons_container.add_child(btn)
+	return btn
 
 
 ## ─── Public API ──────────────────────────────────────────────────
 func show_results(data: Dictionary) -> void:
+	var success: bool = data.get("success", true)
 	mission_name = data.get("mission_name", "")
 	final_score = data.get("score", 0)
 	shards_earned = data.get("shards", 0)
@@ -193,6 +197,9 @@ func show_results(data: Dictionary) -> void:
 	flow_tier_reached = data.get("flow_tier", "STABLE")
 	best_combo = data.get("best_combo", 0)
 	_rewards_doubled = false
+	_header_label.text = "MISSION COMPLETE" if success else "RUN ENDED"
+	_header_label.add_theme_color_override("font_color", COL_ACCENT if success else Color("#ff5c78"))
+	_next_button.visible = success
 
 	# Set mission name
 	var mission_lbl := find_child("MissionName") as Label
@@ -210,9 +217,9 @@ func show_results(data: Dictionary) -> void:
 		child.queue_free()
 	for obj in objectives_completed:
 		var obj_label := Label.new()
-		obj_label.text = "✓  %s" % str(obj)
+		obj_label.text = str(obj)
 		obj_label.add_theme_font_size_override("font_size", 14)
-		obj_label.add_theme_color_override("font_color", COL_GREEN)
+		obj_label.add_theme_color_override("font_color", COL_GREEN if str(obj).begins_with("DONE") else COL_DIM)
 		_objectives_container.add_child(obj_label)
 
 	visible = true
