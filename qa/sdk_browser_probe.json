@@ -1,0 +1,16 @@
+[
+  {
+    "url": "http://127.0.0.1:8765/index.html",
+    "sdk_state": "ready",
+    "sdk_error": null,
+    "page_errors": [],
+    "console_errors": []
+  },
+  {
+    "url": "http://localhost:8765/index.html",
+    "sdk_state": "ready",
+    "sdk_error": null,
+    "page_errors": [],
+    "console_errors": []
+  }
+]
