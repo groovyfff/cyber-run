@@ -31,6 +31,8 @@ func _show_screen(screen_name: String) -> void:
 			script_path = "res://scripts/ui/credits_screen.gd"
 		"upgrade":
 			script_path = "res://scripts/ui/upgrade_screen.gd"
+		"daily":
+			script_path = "res://scripts/ui/daily_challenge.gd"
 		_:
 			return
 
@@ -44,29 +46,38 @@ func _show_screen(screen_name: String) -> void:
 func _connect_screen_signals(screen_name: String) -> void:
 	match screen_name:
 		"main_menu":
-			_current_screen.play_pressed.connect(_on_play)
-			_current_screen.missions_pressed.connect(func(): _show_screen("missions"))
-			_current_screen.characters_pressed.connect(func(): _show_screen("characters"))
+			_current_screen.play_pressed.connect(_on_play, CONNECT_DEFERRED)
+			_current_screen.missions_pressed.connect(func(): call_deferred("_show_screen", "missions"), CONNECT_DEFERRED)
+			_current_screen.characters_pressed.connect(func(): call_deferred("_show_screen", "characters"), CONNECT_DEFERRED)
 			_current_screen.endless_pressed.connect(_on_endless)
-			_current_screen.settings_pressed.connect(func(): _show_screen("settings"))
-			_current_screen.credits_pressed.connect(func(): _show_screen("credits"))
+			_current_screen.daily_pressed.connect(func(): call_deferred("_show_screen", "daily"), CONNECT_DEFERRED)
+			_current_screen.upgrades_pressed.connect(func(): call_deferred("_show_screen", "upgrade"), CONNECT_DEFERRED)
+			_current_screen.settings_pressed.connect(func(): call_deferred("_show_screen", "settings"), CONNECT_DEFERRED)
+			_current_screen.credits_pressed.connect(func(): call_deferred("_show_screen", "credits"), CONNECT_DEFERRED)
 		"missions":
-			_current_screen.back_pressed.connect(func(): _show_screen("main_menu"))
-			_current_screen.mission_selected.connect(_on_mission_selected)
+			_current_screen.back_pressed.connect(func(): call_deferred("_show_screen", "main_menu"), CONNECT_DEFERRED)
+			_current_screen.mission_selected.connect(_on_mission_selected, CONNECT_DEFERRED)
 		"characters":
-			_current_screen.back_pressed.connect(func(): _show_screen("main_menu"))
+			_current_screen.back_pressed.connect(func(): call_deferred("_show_screen", "main_menu"), CONNECT_DEFERRED)
 			_current_screen.character_selected.connect(_on_character_selected)
-		"settings", "credits", "upgrade":
+		"settings", "credits", "upgrade", "daily":
 			if _current_screen.has_signal("back_pressed"):
-				_current_screen.back_pressed.connect(func(): _show_screen("main_menu"))
+				_current_screen.back_pressed.connect(func(): call_deferred("_show_screen", "main_menu"), CONNECT_DEFERRED)
+			if screen_name == "daily" and _current_screen.has_signal("start_pressed"):
+				_current_screen.start_pressed.connect(_on_daily, CONNECT_DEFERRED)
 
 
 func _on_play() -> void:
-	_show_screen("missions")
+	call_deferred("_show_screen", "missions")
 
 
 func _on_endless() -> void:
 	MissionManager.start_endless()
+	_go_gameplay()
+
+
+func _on_daily() -> void:
+	MissionManager.start_daily()
 	_go_gameplay()
 
 
@@ -91,4 +102,4 @@ func _start_mission(index: int) -> void:
 
 func _go_gameplay() -> void:
 	PlatformBridge.loading_start()
-	get_tree().change_scene_to_file("res://scenes/gameplay/gameplay.tscn")
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/gameplay/gameplay.tscn")

@@ -5,6 +5,8 @@ signal play_pressed
 signal missions_pressed
 signal characters_pressed
 signal endless_pressed
+signal daily_pressed
+signal upgrades_pressed
 signal settings_pressed
 signal credits_pressed
 
@@ -125,7 +127,7 @@ func _build_menu_column() -> void:
 
 	var container := VBoxContainer.new()
 	container.name = "ButtonContainer"
-	container.custom_minimum_size = Vector2(300, 360)
+	container.custom_minimum_size = Vector2(300, 420)
 	container.add_theme_constant_override("separation", 12)
 	column.add_child(container)
 
@@ -134,6 +136,8 @@ func _build_menu_column() -> void:
 		{"text": "MISSIONS", "signal": "missions_pressed", "accent": false},
 		{"text": "CHARACTERS", "signal": "characters_pressed", "accent": false},
 		{"text": "ENDLESS", "signal": "endless_pressed", "accent": false},
+		{"text": "DAILY RIFT", "signal": "daily_pressed", "accent": false},
+		{"text": "UPGRADES", "signal": "upgrades_pressed", "accent": false},
 		{"text": "SETTINGS", "signal": "settings_pressed", "accent": false},
 		{"text": "CREDITS", "signal": "credits_pressed", "accent": false},
 	]

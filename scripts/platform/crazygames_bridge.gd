@@ -6,12 +6,14 @@ signal ad_started
 signal ad_finished(reward_type: String)
 signal ad_error(error: String)
 signal mute_changed(is_muted: bool)
+signal sdk_ready(available: bool)
 
 var is_initialized: bool = false
 var is_on_crazygames: bool = false
 var sdk_environment: String = "disabled"
 
 var _mute_check_timer: Timer
+var _init_poll_count := 0
 
 
 func _ready() -> void:
@@ -29,8 +31,18 @@ func init_sdk() -> void:
 	var result: Variant = _js_eval("""
 		(function() {
 			try {
-				if (typeof window.CrazyGames !== 'undefined' && typeof window.CrazyGames.SDK !== 'undefined') {
-					return 'available';
+				if (window.__aetherlineSdkState === 'ready') return 'ready';
+				if (window.__aetherlineSdkState === 'error') return 'error';
+				if (window.__aetherlineSdkState === 'initializing') return 'initializing';
+				if (typeof window.CrazyGames !== 'undefined' && window.CrazyGames.SDK) {
+					window.__aetherlineSdkState = 'initializing';
+					Promise.resolve(window.CrazyGames.SDK.init()).then(function() {
+						window.__aetherlineSdkState = 'ready';
+					}).catch(function(error) {
+						window.__aetherlineSdkError = String(error && (error.message || error));
+						window.__aetherlineSdkState = 'error';
+					});
+					return 'initializing';
 				}
 				return 'unavailable';
 			} catch(e) {
@@ -39,14 +51,26 @@ func init_sdk() -> void:
 		})();
 	""")
 
-	if result == "available":
+	if result == "ready":
 		is_initialized = true
 		is_on_crazygames = true
 		sdk_environment = get_environment()
 		print("CrazyGamesBridge: SDK initialized. Environment: %s" % sdk_environment)
 		_start_mute_check()
+		sdk_ready.emit(true)
+		if SaveManager.has_method("enable_crazy_data"):
+			SaveManager.enable_crazy_data()
+	elif result == "initializing":
+		_init_poll_count += 1
+		if _init_poll_count < 100:
+			get_tree().create_timer(0.1).timeout.connect(init_sdk)
+		else:
+			sdk_environment = "timeout"
+			sdk_ready.emit(false)
 	else:
 		print("CrazyGamesBridge: SDK not available (%s)." % str(result))
+		sdk_environment = str(result)
+		sdk_ready.emit(false)
 
 
 ## ─── Gameplay Events ─────────────────────────────────────────────
@@ -76,7 +100,7 @@ func loading_start() -> void:
 		return
 	_js_eval("""
 		(function() {
-			try { CrazyGames.SDK.game.sdkGameLoadingStart(); } catch(e) {}
+			try { CrazyGames.SDK.game.loadingStart(); } catch(e) {}
 		})();
 	""")
 
@@ -86,7 +110,7 @@ func loading_stop() -> void:
 		return
 	_js_eval("""
 		(function() {
-			try { CrazyGames.SDK.game.sdkGameLoadingStop(); } catch(e) {}
+			try { CrazyGames.SDK.game.loadingStop(); } catch(e) {}
 		})();
 	""")
 

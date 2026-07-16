@@ -75,7 +75,9 @@ func save_game() -> bool:
 	save_data["version"] = save_version
 
 	match storage_method:
-		StorageMethod.LOCALSTORAGE, StorageMethod.CRAZYGAMES:
+		StorageMethod.CRAZYGAMES:
+			return _save_to_crazy_data()
+		StorageMethod.LOCALSTORAGE:
 			return _save_to_localstorage()
 		StorageMethod.MEMORY:
 			save_completed.emit(true)
@@ -86,7 +88,9 @@ func save_game() -> bool:
 
 func load_game() -> bool:
 	match storage_method:
-		StorageMethod.LOCALSTORAGE, StorageMethod.CRAZYGAMES:
+		StorageMethod.CRAZYGAMES:
+			return _load_from_crazy_data()
+		StorageMethod.LOCALSTORAGE:
 			return _load_from_localstorage()
 		StorageMethod.MEMORY:
 			if save_data.is_empty():
@@ -117,6 +121,67 @@ func _save_to_localstorage() -> bool:
 		storage_method = StorageMethod.MEMORY
 	save_completed.emit(success)
 	return success
+
+
+func enable_crazy_data() -> void:
+	if not OS.has_feature("web") or not PlatformBridge.is_initialized:
+		return
+	# The SDK data module handles both signed-in cloud sync and CrazyGames guest
+	# storage. Preserve the local fallback when this is the first SDK launch.
+	var remote: Variant = _js_eval("""
+		(function() {
+			try { return window.CrazyGames.SDK.data.getItem('%s'); }
+			catch(e) { return '__error__'; }
+		})();
+	""" % SAVE_KEY)
+	if remote == "__error__":
+		return
+	storage_method = StorageMethod.CRAZYGAMES
+	if remote == null or str(remote).is_empty():
+		_save_to_crazy_data()
+	else:
+		_apply_json_save(str(remote))
+
+
+func _save_to_crazy_data() -> bool:
+	var payload := JSON.stringify(save_data)
+	var escaped := payload.replace("\\", "\\\\").replace("'", "\\'")
+	var result: Variant = _js_eval("""
+		(function() {
+			try { window.CrazyGames.SDK.data.setItem('%s', '%s'); return 'ok'; }
+			catch(e) { return 'fail'; }
+		})();
+	""" % [SAVE_KEY, escaped])
+	var success: bool = result == "ok"
+	if not success:
+		storage_method = StorageMethod.LOCALSTORAGE
+		return _save_to_localstorage()
+	save_completed.emit(true)
+	return true
+
+
+func _load_from_crazy_data() -> bool:
+	var result: Variant = _js_eval("""
+		(function() {
+			try { return window.CrazyGames.SDK.data.getItem('%s'); }
+			catch(e) { return '__error__'; }
+		})();
+	""" % SAVE_KEY)
+	if result == "__error__" or result == null:
+		storage_method = StorageMethod.LOCALSTORAGE
+		return _load_from_localstorage()
+	return _apply_json_save(str(result))
+
+
+func _apply_json_save(payload: String) -> bool:
+	var json := JSON.new()
+	if json.parse(payload) != OK or not (json.data is Dictionary):
+		push_warning("SaveService: invalid SDK save; retaining safe local progress.")
+		return false
+	save_data = json.data
+	_ensure_defaults()
+	load_completed.emit(true)
+	return true
 
 
 func _load_from_localstorage() -> bool:

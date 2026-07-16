@@ -12,6 +12,7 @@ var missions: Array[Dictionary] = []
 var current_mission_index: int = -1
 var mission_objectives: Array[Dictionary] = []
 var is_endless_mode: bool = false
+var is_daily_mode: bool = false
 var _objective_trackers: Dictionary = {}
 
 
@@ -60,6 +61,7 @@ func start_mission(index: int) -> void:
 		return
 	current_mission_index = index
 	is_endless_mode = false
+	is_daily_mode = false
 	var data := missions[index]
 	mission_objectives = _build_objectives(data)
 	_objective_trackers.clear()
@@ -73,6 +75,7 @@ func start_mission(index: int) -> void:
 
 func start_endless() -> void:
 	is_endless_mode = true
+	is_daily_mode = false
 	current_mission_index = -1
 	mission_objectives = [
 		{"id": "distance", "type": "distance", "description": "Survive as long as possible", "target": 99999.0, "current": 0.0, "completed": false},
@@ -84,8 +87,29 @@ func start_endless() -> void:
 	mission_started.emit(-1)
 
 
+func start_daily() -> void:
+	is_endless_mode = false
+	is_daily_mode = true
+	current_mission_index = -1
+	mission_objectives = [
+		{"id": "distance", "type": "distance", "description": "Cross 650m", "target": 650.0, "current": 0.0, "completed": false},
+		{"id": "lane_change", "type": "lane_change", "description": "Make 12 clean lane changes", "target": 12.0, "current": 0.0, "completed": false},
+	]
+	_objective_trackers.clear()
+	GameState.current_mission = -1
+	GameState.reset_run()
+	GameState.change_state(GameState.State.GAMEPLAY)
+	mission_started.emit(-1)
+
+
 func complete_mission() -> void:
 	var idx := current_mission_index
+	if is_daily_mode:
+		var daily: Dictionary = SaveManager.get_value("daily_challenge", {})
+		var today := Time.get_date_string_from_system()
+		if daily.get("last_date", "") != today or not daily.get("completed", false):
+			SaveManager.set_value("aether_shards", int(SaveManager.get_value("aether_shards", 0)) + 150 + GameState.aether_shards)
+			SaveManager.set_value("daily_challenge", {"last_date": today, "completed": true})
 	if idx >= 0 and idx < missions.size():
 		var mid: String = missions[idx].get("id", "")
 		var completed: Array = SaveManager.get_value("missions_completed", [])
@@ -108,6 +132,8 @@ func fail_mission() -> void:
 
 func get_current_mission() -> Dictionary:
 	if current_mission_index < 0 or current_mission_index >= missions.size():
+		if is_daily_mode:
+			return {"name": "Daily Rift", "target_distance": 650.0, "district": Time.get_date_dict_from_system().get("day", 1) % 3, "reward_shards": 150, "reward_tokens": 0}
 		if is_endless_mode:
 			return {"name": "Endless Run", "target_distance": 99999.0, "district": 0}
 		return {}
