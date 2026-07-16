@@ -32,6 +32,13 @@ var _auto_adjust_enabled: bool = true
 
 ## Cached FPS for external queries.
 var current_fps: float = 60.0
+var last_snapshot: Dictionary = {}
+var _session_times_ms: Array[float] = []
+var _second_fps: Array[float] = []
+var _bucket_time := 0.0
+var _bucket_frames := 0
+var _session_elapsed := 0.0
+var _snapshot_printed := false
 
 
 # ---------------------------------------------------------------------------
@@ -48,6 +55,8 @@ func _process(delta: float) -> void:
 		_frame_times.remove_at(0)
 
 	current_fps = 1.0 / maxf(delta, 0.0001)
+	if GameState.current_state == GameState.State.GAMEPLAY:
+		_record_session_frame(delta)
 
 	# Auto-adjust on interval
 	if _auto_adjust_enabled:
@@ -105,6 +114,72 @@ func get_enemy_cap() -> int:
 		QualityLevel.MEDIUM: return 8
 		QualityLevel.HIGH:   return 12
 	return 8
+
+
+func start_session() -> void:
+	_session_times_ms.clear()
+	_second_fps.clear()
+	_bucket_time = 0.0
+	_bucket_frames = 0
+	_session_elapsed = 0.0
+	_snapshot_printed = false
+	last_snapshot = {}
+
+
+func capture_snapshot() -> Dictionary:
+	if _session_times_ms.is_empty():
+		return {}
+	var sorted := _session_times_ms.duplicate()
+	sorted.sort()
+	var sum_ms := 0.0
+	var over_33 := 0
+	var over_50 := 0
+	for ms in _session_times_ms:
+		sum_ms += ms
+		if ms > 33.3: over_33 += 1
+		if ms > 50.0: over_50 += 1
+	var min_second_fps := current_fps
+	for fps in _second_fps:
+		min_second_fps = minf(min_second_fps, fps)
+	last_snapshot = {
+		"duration_s": snappedf(_session_elapsed, 0.01),
+		"average_fps": snappedf(1000.0 / maxf(sum_ms / _session_times_ms.size(), 0.001), 0.1),
+		"minimum_one_second_fps": snappedf(min_second_fps, 0.1),
+		"median_frame_ms": snappedf(_percentile(sorted, 0.50), 0.01),
+		"p95_frame_ms": snappedf(_percentile(sorted, 0.95), 0.01),
+		"p99_frame_ms": snappedf(_percentile(sorted, 0.99), 0.01),
+		"maximum_frame_ms": snappedf(sorted[-1], 0.01),
+		"frames_over_33_3_ms": over_33,
+		"frames_over_50_ms": over_50,
+		"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		"object_count": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"active_enemies": get_tree().get_nodes_in_group("active_enemies").size(),
+		"memory_mb": snappedf(float(Performance.get_monitor(Performance.MEMORY_STATIC)) / 1048576.0, 0.01),
+	}
+	return last_snapshot.duplicate(true)
+
+
+func _record_session_frame(delta: float) -> void:
+	var ms := delta * 1000.0
+	_session_times_ms.append(ms)
+	if _session_times_ms.size() > 18000:
+		_session_times_ms.remove_at(0)
+	_bucket_time += delta
+	_bucket_frames += 1
+	_session_elapsed += delta
+	if _bucket_time >= 1.0:
+		_second_fps.append(float(_bucket_frames) / _bucket_time)
+		_bucket_time = 0.0
+		_bucket_frames = 0
+	if _session_elapsed >= 60.0 and not _snapshot_printed:
+		_snapshot_printed = true
+		print("PERFORMANCE_SNAPSHOT ", JSON.stringify(capture_snapshot()))
+
+
+func _percentile(sorted: Array[float], ratio: float) -> float:
+	if sorted.is_empty():
+		return 0.0
+	return sorted[clampi(int(ceil((sorted.size() - 1) * ratio)), 0, sorted.size() - 1)]
 
 
 # ---------------------------------------------------------------------------

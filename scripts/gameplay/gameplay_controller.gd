@@ -141,6 +141,7 @@ func _setup_touch() -> void:
 
 
 func _start_run() -> void:
+	PerformanceManager.start_session()
 	_run_active = true
 	_segment_index = 0
 	_enemies_defeated = 0
@@ -305,6 +306,7 @@ func _complete_run(success: bool) -> void:
 		return
 	_run_active = false
 	PlatformBridge.gameplay_stop()
+	print("RUN_PERFORMANCE ", JSON.stringify(PerformanceManager.capture_snapshot()))
 
 	if success:
 		player.enter_state(player.PlayerState.VICTORY)

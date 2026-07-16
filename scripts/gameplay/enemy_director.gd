@@ -122,6 +122,7 @@ func _create_procedural_enemy(type_name: String, lane: int) -> CharacterBody3D:
 	var visual := EnemyRigBuilder.build(type_name)
 	var enemy := CharacterBody3D.new()
 	enemy.name = type_name
+	enemy.add_to_group("active_enemies")
 	enemy.collision_layer = 4
 	enemy.collision_mask = 1
 	enemy.set_script(load("res://scripts/enemies/enemy_runner.gd"))
