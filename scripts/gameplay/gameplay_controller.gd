@@ -113,8 +113,11 @@ func _setup_hud() -> void:
 
 	GameState.score_changed.connect(func(s): _hud.update_score(s))
 	GameState.shards_changed.connect(func(s): _hud.update_shards(s))
+	GameState.shards_changed.connect(_on_shards_changed)
 	GameState.flow_changed.connect(func(v, t): _hud.update_flow(v / 100.0, int(t)))
+	GameState.flow_changed.connect(_on_flow_changed)
 	GameState.speed_changed.connect(func(s): _hud.update_speed(s * 2.4))
+	combat.combo_updated.connect(_on_combo_changed)
 
 	_update_hud_objective()
 
@@ -149,10 +152,56 @@ func _start_run() -> void:
 		GameState.is_tutorial = true
 		AudioManager.play_music("district_1")
 
+	_apply_district_atmosphere(level_gen.current_district)
+
 	GameState.change_state(GameState.State.GAMEPLAY)
 	_hud.update_score(0)
 	_hud.update_shards(0)
 	_hud.update_flow(0.0, 0)
+	_hud.update_speed(GameState.current_speed * 2.4)
+
+
+func _apply_district_atmosphere(district: int) -> void:
+	var world := $WorldEnvironment as WorldEnvironment
+	var light := $DirectionalLight3D as DirectionalLight3D
+	if world == null or world.environment == null:
+		return
+	var env := world.environment
+	var sky_mat := env.sky.sky_material as ProceduralSkyMaterial if env.sky else null
+	match district:
+		0:
+			if sky_mat:
+				sky_mat.sky_top_color = Color("#2e6ead")
+				sky_mat.sky_horizon_color = Color("#a7d9e8")
+				sky_mat.ground_horizon_color = Color("#567b91")
+			env.ambient_light_color = Color("#9ac8e0")
+			env.ambient_light_energy = 0.82
+			env.fog_light_color = Color("#7aa9be")
+			env.fog_density = 0.0015
+			light.light_color = Color("#fff1c9")
+			light.light_energy = 1.15
+		1:
+			if sky_mat:
+				sky_mat.sky_top_color = Color("#291d42")
+				sky_mat.sky_horizon_color = Color("#d36a3c")
+				sky_mat.ground_horizon_color = Color("#472c32")
+			env.ambient_light_color = Color("#d17758")
+			env.ambient_light_energy = 0.6
+			env.fog_light_color = Color("#8b4b42")
+			env.fog_density = 0.003
+			light.light_color = Color("#ffb36b")
+			light.light_energy = 0.95
+		2:
+			if sky_mat:
+				sky_mat.sky_top_color = Color("#050817")
+				sky_mat.sky_horizon_color = Color("#241757")
+				sky_mat.ground_horizon_color = Color("#100b2a")
+			env.ambient_light_color = Color("#46358f")
+			env.ambient_light_energy = 0.48
+			env.fog_light_color = Color("#25164d")
+			env.fog_density = 0.005
+			light.light_color = Color("#9ea8ff")
+			light.light_energy = 0.72
 
 
 func _physics_process(delta: float) -> void:
@@ -170,6 +219,8 @@ func _physics_process(delta: float) -> void:
 func _check_mission_progress() -> void:
 	var dist := GameState.distance_traveled
 	MissionManager.update_objective("distance", dist)
+	if dist >= _mission_distance and player.current_health == player.max_health:
+		MissionManager.update_objective("no_hit", 1)
 
 	if _is_boss_mission and _boss and _boss_defeated:
 		_complete_run(true)
@@ -212,6 +263,11 @@ func _spawn_boss() -> void:
 	level_root.add_child(_boss)
 	if _boss.has_signal("boss_defeated"):
 		_boss.boss_defeated.connect(_on_boss_defeated)
+	if _boss.has_signal("health_changed"):
+		_boss.health_changed.connect(_hud.update_boss_health)
+	if _boss.has_signal("phase_changed"):
+		_boss.phase_changed.connect(_on_boss_phase_changed)
+	_hud.show_boss(str(_boss.boss_name), float(_boss.max_health))
 	if _boss.has_method("activate"):
 		_boss.activate(player)
 
@@ -221,6 +277,13 @@ func _on_boss_defeated() -> void:
 	MissionManager.update_objective("boss_defeat", 1)
 	GameState.add_score(5000)
 	AudioManager.play_sfx("boss_defeat")
+	_hud.hide_boss()
+
+
+func _on_boss_phase_changed(phase: int) -> void:
+	if phase >= 1 and phase <= 3:
+		_hud.update_boss_phase(phase)
+		AudioManager.play_sfx("boss_phase")
 
 
 func _complete_run(success: bool) -> void:
@@ -305,6 +368,8 @@ func _on_player_state_changed(_old, new_state) -> void:
 			flow_sys.add_flow(3.0, "jump")
 		player.PlayerState.SLIDE:
 			MissionManager.update_objective("slide", 1)
+		player.PlayerState.WALL_RUN_LEFT, player.PlayerState.WALL_RUN_RIGHT:
+			MissionManager.update_objective("wall_run", 1)
 		player.PlayerState.PERFECT_DODGE:
 			MissionManager.update_objective("dodge", 1)
 			flow_sys.add_flow(10.0, "dodge")
@@ -317,6 +382,30 @@ func _on_player_state_changed(_old, new_state) -> void:
 				combat.perform_attack()
 		player.PlayerState.FINISHER:
 			MissionManager.update_objective("finisher", 1)
+	_update_hud_objective()
+
+
+func _on_shards_changed(total: int) -> void:
+	for obj in MissionManager.mission_objectives:
+		if obj.get("type", "") == "shards":
+			obj["current"] = minf(float(total), float(obj.get("target", 1)))
+			obj["completed"] = obj["current"] >= float(obj.get("target", 1))
+	_update_hud_objective()
+
+
+func _on_combo_changed(value: int) -> void:
+	_set_absolute_objective("combo", value)
+
+
+func _on_flow_changed(_value: float, tier: GameState.FlowTier) -> void:
+	_set_absolute_objective("flow_tier", int(tier))
+
+
+func _set_absolute_objective(type: String, value: float) -> void:
+	for obj in MissionManager.mission_objectives:
+		if obj.get("type", "") == type:
+			obj["current"] = minf(value, float(obj.get("target", 1)))
+			obj["completed"] = obj["current"] >= float(obj.get("target", 1))
 	_update_hud_objective()
 
 

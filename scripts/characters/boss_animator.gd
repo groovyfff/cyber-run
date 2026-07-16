@@ -41,25 +41,26 @@ func set_attacking(active: bool) -> void:
 func _base_pose() -> Dictionary:
 	var pose: Dictionary = {}
 	var hover := sin(_phase_t * 2.0) * 0.08
+	var phase_scale := 1.0 + float(maxi(phase - 1, 0)) * 0.32
 	match boss_id:
 		"coil_warden":
 			pose["root"] = Vector3(0, hover, 0)
-			pose["coil_l"] = Vector3(0, sin(_phase_t * 4.0) * 0.1, 0)
-			pose["coil_r"] = Vector3(0, cos(_phase_t * 4.0) * 0.1, 0)
+			pose["coil_l"] = Vector3(0, sin(_phase_t * 4.0) * 7.0 * phase_scale, 0)
+			pose["coil_r"] = Vector3(0, cos(_phase_t * 4.0) * 7.0 * phase_scale, 0)
 			pose["arm_l"] = Vector3(0, sin(_phase_t * 3.0) * 5.0, 0)
 			pose["arm_r"] = Vector3(0, cos(_phase_t * 3.0) * 5.0, 0)
 		"glass_mantis":
 			pose["root"] = Vector3(0, hover + abs(sin(_phase_t * 6.0)) * 0.15, 0)
 			pose["thorax"] = Vector3(sin(_phase_t * 5.0) * 8.0, 0, 0)
-			pose["blade_l"] = Vector3(0, 0, -20.0 - sin(_phase_t * 8.0) * 10.0)
-			pose["blade_r"] = Vector3(0, 0, 20.0 + sin(_phase_t * 8.0) * 10.0)
+			pose["blade_l"] = Vector3(0, 0, (-20.0 - sin(_phase_t * 8.0) * 10.0) * phase_scale)
+			pose["blade_r"] = Vector3(0, 0, (20.0 + sin(_phase_t * 8.0) * 10.0) * phase_scale)
 			for i in range(4):
 				pose["leg_l_%d" % i] = Vector3(0, 0, -30.0 + sin(_phase_t * 10.0 + float(i)) * 12.0)
 				pose["leg_r_%d" % i] = Vector3(0, 0, 30.0 - sin(_phase_t * 10.0 + float(i)) * 12.0)
 		"null_architect":
 			pose["root"] = Vector3(sin(_phase_t) * 0.2, hover * 2.0, cos(_phase_t) * 0.2)
 			pose["core"] = Vector3(sin(_phase_t * 2.0) * 5.0, 0, cos(_phase_t * 2.0) * 5.0)
-			pose["halo"] = Vector3(0, 0, _phase_t * 40.0)
+			pose["halo"] = Vector3(0, 0, _phase_t * 40.0 * phase_scale)
 			for i in range(6):
 				pose["frag_%d" % i] = Vector3(0, sin(_phase_t * 3.0 + float(i)) * 15.0, _phase_t * 25.0 + float(i) * 20.0)
 	return pose
@@ -125,7 +126,8 @@ func _orbit_fragments(delta: float) -> void:
 		var idx := skeleton.find_bone("frag_%d" % i)
 		if idx < 0:
 			continue
-		var angle := _phase_t * 1.2 + float(i) * TAU / 6.0
+		var angle := _phase_t * (1.2 + float(phase - 1) * 0.35) + float(i) * TAU / 6.0
 		var rest: Transform3D = skeleton.get_bone_rest(idx)
-		var offset := Vector3(cos(angle) * 1.7, sin(angle * 2.0) * 0.4, sin(angle) * 1.7)
+		var radius := 1.7 + float(phase - 1) * 0.38
+		var offset := Vector3(cos(angle) * radius, sin(angle * 2.0) * (0.4 + phase * 0.08), sin(angle) * radius)
 		skeleton.set_bone_pose_position(idx, rest.origin + offset)

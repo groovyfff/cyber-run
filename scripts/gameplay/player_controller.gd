@@ -169,6 +169,7 @@ func _on_state_for_animation(_old: PlayerState, new_state: PlayerState) -> void:
 			_trigger_hitstop(0.04)
 		PlayerState.FILAMENT_PULL:
 			_animator.set_anim_state("filament_pull")
+			_spawn_filament_vfx()
 		PlayerState.FILAMENT_SWING, PlayerState.ZIP_TRAVERSAL:
 			_animator.set_anim_state("filament_swing")
 		PlayerState.VAULT:
@@ -253,6 +254,11 @@ func _physics_process(delta: float) -> void:
 		velocity.z = -move_speed
 
 	move_and_slide()
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		var collider := collision.get_collider() as Node3D
+		if collider and collider.has_method("get_damage"):
+			handle_collision(collider)
 	GameState.distance_traveled += move_speed * step
 	if position.y < -8.0 and not _defeat_emitted:
 		_defeat_emitted = true
@@ -408,6 +414,8 @@ func enter_state(new_state: PlayerState) -> void:
 				_collision_shape.shape = _slide_shape
 				_collision_shape.position = Vector3(0, 0.5, 0)
 		PlayerState.PERFECT_DODGE:
+			is_invincible = true
+		PlayerState.HIT_REACTION:
 			is_invincible = true
 		PlayerState.GROUND_RUN:
 			is_invincible = false
@@ -615,6 +623,16 @@ func _spawn_dodge_vfx() -> void:
 	if get_parent():
 		get_parent().add_child(VFXManager.create_dodge_effect(global_position))
 	AudioManager.play_sfx("perfect_dodge")
+
+
+func _spawn_filament_vfx() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var start := global_position + Vector3(0.35, 1.15, -0.1)
+	var end := global_position + Vector3(float(target_lane) * 0.6, 5.2, -15.0)
+	parent.add_child(VFXManager.create_filament_beam(start, end))
+	AudioManager.play_sfx("filament_launch")
 
 
 # ---------------------------------------------------------------------------

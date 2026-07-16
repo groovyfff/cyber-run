@@ -147,9 +147,18 @@ static func create_filament_beam(start: Vector3, end: Vector3) -> MeshInstance3D
 	var direction := end - start
 	var length := direction.length()
 	
-	var box := BoxMesh.new()
-	box.size = Vector3(0.05, 0.05, length)
-	beam.mesh = box
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half := length * 0.5
+	# Two crossed, tapered ribbons read as tensile light rather than a web.
+	for quad in [
+		[Vector3(-0.055, 0, -half), Vector3(0.055, 0, -half), Vector3(0.025, 0, half), Vector3(-0.025, 0, half)],
+		[Vector3(0, -0.035, -half), Vector3(0, 0.035, -half), Vector3(0, 0.018, half), Vector3(0, -0.018, half)],
+	]:
+		for ids in [[0, 1, 2], [0, 2, 3]]:
+			for id in ids:
+				st.add_vertex(quad[id])
+	beam.mesh = st.commit()
 	
 	beam.position = (start + end) * 0.5
 	beam.look_at_from_position(beam.position, end)
@@ -162,6 +171,12 @@ static func create_filament_beam(start: Vector3, end: Vector3) -> MeshInstance3D
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.no_depth_test = true
 	beam.material_override = mat
+	var timer := Timer.new()
+	timer.wait_time = 0.48
+	timer.one_shot = true
+	timer.autostart = true
+	timer.timeout.connect(beam.queue_free)
+	beam.add_child(timer)
 	
 	return beam
 

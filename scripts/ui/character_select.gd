@@ -110,7 +110,7 @@ func _create_card(data: Dictionary) -> void:
 	var unlocked: bool = _is_unlocked(data["id"])
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(220, 380)
+	card.custom_minimum_size = Vector2(260, 520)
 	var card_style := StyleBoxFlat.new()
 	card_style.bg_color = COL_PANEL if unlocked else COL_LOCKED
 	card_style.corner_radius_top_left = 12
@@ -210,13 +210,14 @@ func _create_card(data: Dictionary) -> void:
 
 func _create_preview(character_id: String, unlocked: bool) -> SubViewportContainer:
 	var container := SubViewportContainer.new()
-	container.custom_minimum_size = Vector2(188, 140)
+	container.custom_minimum_size = Vector2(228, 210)
 	container.stretch = true
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	container.modulate = Color.WHITE if unlocked else Color(0.7, 0.72, 0.78, 0.82)
+	container.modulate = Color.WHITE
 
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(376, 280)
+	viewport.size = Vector2i(456, 420)
+	viewport.own_world_3d = true
 	viewport.transparent_bg = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	container.add_child(viewport)
@@ -239,7 +240,7 @@ func _create_preview(character_id: String, unlocked: bool) -> SubViewportContain
 	fill.light_energy = 2.0
 	world.add_child(fill)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0, 1.05, 2.65)
+	camera.position = Vector3(0, 1.02, 1.95)
 	camera.look_at_from_position(camera.position, Vector3(0, 0.92, 0), Vector3.UP)
 	camera.current = true
 	world.add_child(camera)

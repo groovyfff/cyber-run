@@ -27,6 +27,10 @@ var _speed_label: Label
 var _combo_label: Label
 var _objective_label: Label
 var _pause_btn: Button
+var _boss_panel: PanelContainer
+var _boss_name: Label
+var _boss_phase: Label
+var _boss_health: ProgressBar
 
 # State
 var _displayed_score: int = 0
@@ -67,6 +71,7 @@ func _build_ui() -> void:
 	_build_speed_indicator(root)
 	_build_combo_counter(root)
 	_build_objective(root)
+	_build_boss_meter(root)
 
 
 func _build_top_bar(parent: Control) -> void:
@@ -188,6 +193,39 @@ func _build_objective(parent: Control) -> void:
 	parent.add_child(_objective_label)
 
 
+func _build_boss_meter(parent: Control) -> void:
+	_boss_panel = PanelContainer.new()
+	_boss_panel.visible = false
+	_boss_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_boss_panel.position = Vector2(-240, 92)
+	_boss_panel.custom_minimum_size = Vector2(480, 66)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035, 0.04, 0.1, 0.9)
+	style.border_color = Color("#ff526b")
+	style.border_width_bottom = 2
+	style.set_corner_radius_all(8)
+	style.set_content_margin_all(10)
+	_boss_panel.add_theme_stylebox_override("panel", style)
+	parent.add_child(_boss_panel)
+	var column := VBoxContainer.new()
+	_boss_panel.add_child(column)
+	var row := HBoxContainer.new()
+	column.add_child(row)
+	_boss_name = Label.new()
+	_boss_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_boss_name.add_theme_font_size_override("font_size", 17)
+	_boss_name.add_theme_color_override("font_color", Color("#ff8292"))
+	row.add_child(_boss_name)
+	_boss_phase = Label.new()
+	_boss_phase.add_theme_font_size_override("font_size", 14)
+	_boss_phase.add_theme_color_override("font_color", COL_DIM)
+	row.add_child(_boss_phase)
+	_boss_health = ProgressBar.new()
+	_boss_health.show_percentage = false
+	_boss_health.custom_minimum_size = Vector2(0, 13)
+	column.add_child(_boss_health)
+
+
 ## ─── Public API ──────────────────────────────────────────────────
 func update_score(score: int) -> void:
 	_target_score = score
@@ -248,6 +286,27 @@ func update_combo(count: int) -> void:
 
 func update_objective(text: String) -> void:
 	_objective_label.text = text
+
+
+func show_boss(name: String, maximum: float) -> void:
+	_boss_panel.visible = true
+	_boss_name.text = name.to_upper()
+	_boss_phase.text = "APPROACH"
+	_boss_health.max_value = maximum
+	_boss_health.value = maximum
+
+
+func update_boss_health(current: float, maximum: float) -> void:
+	_boss_health.max_value = maximum
+	_boss_health.value = current
+
+
+func update_boss_phase(phase: int) -> void:
+	_boss_phase.text = "PHASE %d / 3" % clampi(phase, 1, 3)
+
+
+func hide_boss() -> void:
+	_boss_panel.visible = false
 
 
 func _format_score(score: int) -> String:

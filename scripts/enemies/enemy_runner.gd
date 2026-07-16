@@ -9,15 +9,42 @@ var health: int = 30
 @export var speed: float = 3.0
 var lane: int = 0
 var is_active: bool = false
+var _player: Node3D
+var _danger: MeshInstance3D
+var _telegraph_started := false
 
 
 func _ready() -> void:
 	health = max_health
+	_danger = MeshInstance3D.new()
+	_danger.name = "DangerTelegraph"
+	_danger.mesh = EnemyRigBuilder._sphere(0.16)
+	_danger.position = Vector3(0, 2.0, 0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("#ff375f")
+	mat.emission_enabled = true
+	mat.emission = Color("#ff173f")
+	mat.emission_energy_multiplier = 3.0
+	_danger.material_override = mat
+	_danger.visible = false
+	add_child(_danger)
 
 
 func _physics_process(delta: float) -> void:
 	if not is_active:
 		return
+	if _player == null:
+		_player = get_tree().get_first_node_in_group("player") as Node3D
+	if _player:
+		var separation := global_position.distance_to(_player.global_position)
+		if separation < 16.0 and not _telegraph_started:
+			_telegraph_started = true
+			_danger.visible = true
+			var anim := get_node_or_null("@Node3D@2/EnemyAnimator")
+			if anim == null and get_child_count() > 0:
+				anim = get_child(0).get_node_or_null("EnemyAnimator")
+			if anim and anim.has_method("play_attack"):
+				anim.play_attack()
 	# Enemies stay in lane, drift toward player Z
 	velocity = Vector3(0, 0, speed * 0.5)
 	position.x = lerpf(position.x, float(lane) * 3.0, delta * 4.0)
@@ -27,6 +54,9 @@ func _physics_process(delta: float) -> void:
 func activate() -> void:
 	is_active = true
 	health = max_health
+	_telegraph_started = false
+	if _danger:
+		_danger.visible = false
 	visible = true
 
 

@@ -139,41 +139,41 @@ static func _build_null_architect(skel: Skeleton3D) -> void:
 		)
 
 
-static func _box(size: Vector3) -> BoxMesh:
-	var m := BoxMesh.new()
-	m.size = size
-	return m
+static func _box(size: Vector3) -> ArrayMesh:
+	return ModularHeroBuilder._module(size, 0.7)
 
 
-static func _sphere(r: float) -> SphereMesh:
-	var m := SphereMesh.new()
-	m.radius = r
-	m.height = r * 2.0
-	return m
+static func _sphere(r: float) -> ArrayMesh:
+	return EnemyRigBuilder._sphere(r)
 
 
-static func _cyl(r: float, h: float) -> CylinderMesh:
-	var m := CylinderMesh.new()
-	m.top_radius = r
-	m.bottom_radius = r
-	m.height = h
-	return m
+static func _cyl(r: float, h: float) -> ArrayMesh:
+	return EnemyRigBuilder._cyl(r, h)
 
 
-static func _prism(size: Vector3) -> PrismMesh:
-	var m := PrismMesh.new()
-	m.size = size
-	return m
+static func _prism(size: Vector3) -> ArrayMesh:
+	return ModularHeroBuilder._module(size, 0.25)
 
 
-static func _wedge(size: Vector3) -> PrismMesh:
-	var m := PrismMesh.new()
-	m.size = size
-	return m
+static func _wedge(size: Vector3) -> ArrayMesh:
+	return ModularHeroBuilder._fin(size)
 
 
-static func _torus(inner: float, outer: float) -> TorusMesh:
-	var m := TorusMesh.new()
-	m.inner_radius = inner
-	m.outer_radius = outer
-	return m
+static func _torus(inner: float, outer: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var major := (inner + outer) * 0.5
+	var minor := (outer - inner) * 0.5
+	for i in 12:
+		for j in 4:
+			var u0 := TAU * float(i) / 12.0
+			var u1 := TAU * float(i + 1) / 12.0
+			var v0 := TAU * float(j) / 4.0
+			var v1 := TAU * float(j + 1) / 4.0
+			var p00 := Vector3((major + minor * cos(v0)) * cos(u0), minor * sin(v0), (major + minor * cos(v0)) * sin(u0))
+			var p10 := Vector3((major + minor * cos(v0)) * cos(u1), minor * sin(v0), (major + minor * cos(v0)) * sin(u1))
+			var p11 := Vector3((major + minor * cos(v1)) * cos(u1), minor * sin(v1), (major + minor * cos(v1)) * sin(u1))
+			var p01 := Vector3((major + minor * cos(v1)) * cos(u0), minor * sin(v1), (major + minor * cos(v1)) * sin(u0))
+			EnemyRigBuilder._add_face(st, [p00, p10, p11])
+			EnemyRigBuilder._add_face(st, [p00, p11, p01])
+	return st.commit()

@@ -52,76 +52,63 @@ static func build_body_mesh(skel: Skeleton3D, palette: Dictionary) -> ArrayMesh:
 	var accent: Color = palette.get("accent", Color(0.0, 0.83, 1.0))
 	var dark: Color = palette.get("dark", Color(0.1, 0.11, 0.13))
 
-	# A continuous armored silhouette: pelvis-to-rib torso, inset chest plate,
-	# helmet, two-piece limbs, articulated hands and forward boots.
-	_add_box_part(st, skel, Vector3(0, 1.14, 0), Vector3(0.5, 0.62, 0.26), ["spine", "chest"], body)
-	_add_box_part(st, skel, Vector3(0, 1.34, 0.145), Vector3(0.34, 0.28, 0.035), ["chest"], accent.darkened(0.35))
-	_add_box_part(st, skel, Vector3(0, 1.67, 0.01), Vector3(0.25, 0.3, 0.22), ["head"], body.darkened(0.08))
-	_add_box_part(st, skel, Vector3(0, 1.7, 0.135), Vector3(0.19, 0.055, 0.025), ["head"], accent)
-	_add_box_part(st, skel, Vector3(-0.33, 1.48, 0), Vector3(0.17, 0.2, 0.19), ["shoulder_l", "chest"], body.darkened(0.1))
-	_add_box_part(st, skel, Vector3(0.35, 1.5, 0), Vector3(0.2, 0.22, 0.2), ["shoulder_r", "chest"], accent.darkened(0.35))
-	_add_capsule_part(st, skel, Vector3(-0.4, 1.3, 0), 0.105, 0.3, ["arm_l_u"], body)
-	_add_capsule_part(st, skel, Vector3(-0.42, 1.02, 0.015), 0.09, 0.28, ["arm_l_l"], dark.lightened(0.08))
-	_add_capsule_part(st, skel, Vector3(0.43, 1.31, 0.02), 0.115, 0.31, ["arm_r_u"], body)
-	_add_capsule_part(st, skel, Vector3(0.45, 1.02, 0.035), 0.1, 0.29, ["arm_r_l"], dark.lightened(0.08))
-	_add_box_part(st, skel, Vector3(-0.42, 0.82, 0.055), Vector3(0.11, 0.15, 0.12), ["hand_l"], accent.darkened(0.2))
-	_add_box_part(st, skel, Vector3(0.45, 0.81, 0.07), Vector3(0.12, 0.16, 0.13), ["hand_r"], accent.darkened(0.15))
-	_add_capsule_part(st, skel, Vector3(-0.14, 0.67, 0), 0.125, 0.43, ["leg_l_u"], body.darkened(0.05))
-	_add_capsule_part(st, skel, Vector3(0.14, 0.67, 0), 0.125, 0.43, ["leg_r_u"], body.darkened(0.05))
-	_add_capsule_part(st, skel, Vector3(-0.14, 0.27, 0.025), 0.105, 0.36, ["leg_l_l"], dark)
-	_add_capsule_part(st, skel, Vector3(0.14, 0.27, 0.025), 0.105, 0.36, ["leg_r_l"], dark)
-	_add_box_part(st, skel, Vector3(-0.14, 0.08, 0.09), Vector3(0.18, 0.12, 0.3), ["foot_l"], dark.lightened(0.05))
-	_add_box_part(st, skel, Vector3(0.14, 0.08, 0.09), Vector3(0.18, 0.12, 0.3), ["foot_r"], dark.lightened(0.05))
-	_add_box_part(st, skel, Vector3(0.1, 1.35, -0.16), Vector3(0.08, 0.28, 0.04), ["scarf", "chest"], accent.darkened(0.25))
-	_add_box_part(st, skel, Vector3(-0.02, 1.28, -0.2), Vector3(0.06, 0.22, 0.03), ["scarf"], accent)
+	# Faceted, tapered armor volumes overlap at joints to form a continuous hero
+	# silhouette without using runtime PrimitiveMesh body parts.
+	_add_frustum(st, skel, Vector3(0, 0.94, 0), Vector2(0.22, 0.15), Vector2(0.28, 0.17), 0.24, ["root", "spine"], dark, 8)
+	_add_frustum(st, skel, Vector3(0, 1.22, 0), Vector2(0.35, 0.17), Vector2(0.25, 0.14), 0.56, ["spine", "chest"], body, 8)
+	_add_frustum(st, skel, Vector3(0, 1.34, 0.165), Vector2(0.25, 0.035), Vector2(0.19, 0.03), 0.27, ["chest"], accent.darkened(0.3), 6)
+	_add_frustum(st, skel, Vector3(0, 1.68, 0.0), Vector2(0.18, 0.15), Vector2(0.155, 0.14), 0.34, ["head"], body.darkened(0.1), 8)
+	_add_frustum(st, skel, Vector3(0, 1.715, 0.155), Vector2(0.145, 0.02), Vector2(0.115, 0.018), 0.065, ["head"], accent, 6)
+	# Arms: armored upper shell, dark elbow bridge, luminous gauntlet.
+	_add_frustum(st, skel, Vector3(-0.37, 1.35, 0), Vector2(0.115, 0.105), Vector2(0.09, 0.085), 0.36, ["arm_l_u"], body, 7)
+	_add_frustum(st, skel, Vector3(0.39, 1.36, 0), Vector2(0.12, 0.11), Vector2(0.09, 0.085), 0.37, ["arm_r_u"], body, 7)
+	_add_frustum(st, skel, Vector3(-0.40, 1.06, 0.015), Vector2(0.09, 0.08), Vector2(0.07, 0.065), 0.31, ["arm_l_l"], dark.lightened(0.04), 7)
+	_add_frustum(st, skel, Vector3(0.42, 1.06, 0.025), Vector2(0.095, 0.085), Vector2(0.072, 0.067), 0.32, ["arm_r_l"], dark.lightened(0.04), 7)
+	_add_frustum(st, skel, Vector3(-0.41, 0.86, 0.045), Vector2(0.09, 0.085), Vector2(0.075, 0.072), 0.17, ["hand_l"], accent.darkened(0.15), 6)
+	_add_frustum(st, skel, Vector3(0.43, 0.85, 0.055), Vector2(0.095, 0.09), Vector2(0.078, 0.075), 0.18, ["hand_r"], accent.darkened(0.1), 6)
+	# Legs use broad thigh armor and tapered shin guards with overlapping knees.
+	_add_frustum(st, skel, Vector3(-0.145, 0.70, 0), Vector2(0.15, 0.13), Vector2(0.115, 0.1), 0.48, ["leg_l_u"], body.darkened(0.03), 8)
+	_add_frustum(st, skel, Vector3(0.145, 0.70, 0), Vector2(0.15, 0.13), Vector2(0.115, 0.1), 0.48, ["leg_r_u"], body.darkened(0.03), 8)
+	_add_frustum(st, skel, Vector3(-0.145, 0.31, 0.02), Vector2(0.115, 0.1), Vector2(0.085, 0.075), 0.39, ["leg_l_l"], dark, 8)
+	_add_frustum(st, skel, Vector3(0.145, 0.31, 0.02), Vector2(0.115, 0.1), Vector2(0.085, 0.075), 0.39, ["leg_r_l"], dark, 8)
+	_add_wedge(st, skel, Vector3(-0.145, 0.105, 0.09), Vector3(0.21, 0.16, 0.34), ["foot_l"], dark.lightened(0.06))
+	_add_wedge(st, skel, Vector3(0.145, 0.105, 0.09), Vector3(0.21, 0.16, 0.34), ["foot_r"], dark.lightened(0.06))
+	# Split tensile scarf plates, weighted to the secondary-motion bone.
+	_add_wedge(st, skel, Vector3(0.08, 1.33, -0.18), Vector3(0.085, 0.34, 0.055), ["scarf", "chest"], accent.darkened(0.25))
+	_add_wedge(st, skel, Vector3(-0.035, 1.27, -0.21), Vector3(0.065, 0.28, 0.045), ["scarf"], accent)
 
 	st.generate_normals()
 	var mesh: ArrayMesh = st.commit()
 	return mesh
 
 
-static func _add_capsule_part(
+static func _add_frustum(
 	st: SurfaceTool,
 	skel: Skeleton3D,
 	center: Vector3,
-	radius: float,
+	top_radius: Vector2,
+	bottom_radius: Vector2,
 	height: float,
 	bones: Array,
-	color: Color
+	color: Color,
+	sides: int = 8
 ) -> void:
-	var segments := 8
-	var half_h := height * 0.5
-	var bone_indices: PackedInt32Array = PackedInt32Array()
-	var bone_weights: PackedFloat32Array = PackedFloat32Array()
-	for i in range(4):
-		if i < bones.size():
-			bone_indices.append(skel.find_bone(str(bones[i])))
-			bone_weights.append(1.0 / bones.size())
-		else:
-			bone_indices.append(0)
-			bone_weights.append(0.0)
-	for ring in range(segments):
-		var angle0 := float(ring) / float(segments) * TAU
-		var angle1 := float(ring + 1) / float(segments) * TAU
-		for y_sign in [-1.0, 1.0]:
-			var p0 := center + Vector3(cos(angle0) * radius, y_sign * half_h, sin(angle0) * radius)
-			var p1 := center + Vector3(cos(angle1) * radius, y_sign * half_h, sin(angle1) * radius)
-			var p2 := center + Vector3(cos(angle1) * radius, -y_sign * half_h, sin(angle1) * radius)
-			var p3 := center + Vector3(cos(angle0) * radius, -y_sign * half_h, sin(angle0) * radius)
-			for tri in [[p0, p1, p2], [p0, p2, p3]]:
-				var a: Vector3 = tri[0]
-				var b: Vector3 = tri[1]
-				var c: Vector3 = tri[2]
-				var n: Vector3 = (b - a).cross(c - a).normalized()
-				for v in tri:
-					st.set_color(color)
-					st.set_normal(n)
-					st.set_bones(bone_indices)
-					st.set_weights(bone_weights)
-					st.add_vertex(v)
+	var skin := _skin_arrays(skel, bones)
+	var half := height * 0.5
+	for side in sides:
+		var a0 := TAU * float(side) / float(sides)
+		var a1 := TAU * float(side + 1) / float(sides)
+		var b0 := center + Vector3(cos(a0) * bottom_radius.x, -half, sin(a0) * bottom_radius.y)
+		var b1 := center + Vector3(cos(a1) * bottom_radius.x, -half, sin(a1) * bottom_radius.y)
+		var t0 := center + Vector3(cos(a0) * top_radius.x, half, sin(a0) * top_radius.y)
+		var t1 := center + Vector3(cos(a1) * top_radius.x, half, sin(a1) * top_radius.y)
+		_add_tri(st, [b0, b1, t1], color, skin)
+		_add_tri(st, [b0, t1, t0], color, skin)
+		_add_tri(st, [center + Vector3(0, -half, 0), b1, b0], color.darkened(0.05), skin)
+		_add_tri(st, [center + Vector3(0, half, 0), t0, t1], color.lightened(0.04), skin)
 
 
-static func _add_box_part(
+static func _add_wedge(
 	st: SurfaceTool,
 	skel: Skeleton3D,
 	center: Vector3,
@@ -129,43 +116,45 @@ static func _add_box_part(
 	bones: Array,
 	color: Color
 ) -> void:
-	var hx := size.x * 0.5
-	var hy := size.y * 0.5
-	var hz := size.z * 0.5
+	var h := size * 0.5
 	var corners: Array[Vector3] = [
-		center + Vector3(-hx, -hy, -hz), center + Vector3(hx, -hy, -hz),
-		center + Vector3(hx, hy, -hz), center + Vector3(-hx, hy, -hz),
-		center + Vector3(-hx, -hy, hz), center + Vector3(hx, -hy, hz),
-		center + Vector3(hx, hy, hz), center + Vector3(-hx, hy, hz),
+		center + Vector3(-h.x, -h.y, -h.z), center + Vector3(h.x, -h.y, -h.z),
+		center + Vector3(h.x * 0.72, h.y, -h.z * 0.72), center + Vector3(-h.x * 0.72, h.y, -h.z * 0.72),
+		center + Vector3(-h.x, -h.y, h.z), center + Vector3(h.x, -h.y, h.z),
+		center + Vector3(h.x * 0.48, h.y, h.z * 1.12), center + Vector3(-h.x * 0.48, h.y, h.z * 1.12),
 	]
 	var faces: Array[PackedInt32Array] = [
 		PackedInt32Array([0, 1, 2, 3]), PackedInt32Array([4, 5, 6, 7]),
 		PackedInt32Array([0, 1, 5, 4]), PackedInt32Array([2, 3, 7, 6]),
 		PackedInt32Array([1, 2, 6, 5]), PackedInt32Array([3, 0, 4, 7]),
 	]
-	var bone_indices: PackedInt32Array = PackedInt32Array()
-	var bone_weights: PackedFloat32Array = PackedFloat32Array()
-	for i in range(4):
-		if i < bones.size():
-			bone_indices.append(skel.find_bone(str(bones[i])))
-			bone_weights.append(1.0 / bones.size())
-		else:
-			bone_indices.append(0)
-			bone_weights.append(0.0)
+	var skin := _skin_arrays(skel, bones)
 	for face in faces:
-		var n := _face_normal(corners, face)
 		for tri in [[0, 1, 2], [0, 2, 3]]:
-			for ti in tri:
-				var v: Vector3 = corners[face[ti]]
-				st.set_color(color)
-				st.set_normal(n)
-				st.set_bones(bone_indices)
-				st.set_weights(bone_weights)
-				st.add_vertex(v)
+			_add_tri(st, [corners[face[tri[0]]], corners[face[tri[1]]], corners[face[tri[2]]]], color, skin)
 
 
-static func _face_normal(corners: Array[Vector3], face: PackedInt32Array) -> Vector3:
-	var a: Vector3 = corners[face[0]]
-	var b: Vector3 = corners[face[1]]
-	var c: Vector3 = corners[face[2]]
-	return (b - a).cross(c - a).normalized()
+static func _skin_arrays(skel: Skeleton3D, bones: Array) -> Array:
+	var indices := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	for i in 4:
+		if i < bones.size():
+			indices.append(skel.find_bone(str(bones[i])))
+			weights.append(1.0 / float(bones.size()))
+		else:
+			indices.append(0)
+			weights.append(0.0)
+	return [indices, weights]
+
+
+static func _add_tri(st: SurfaceTool, tri: Array, color: Color, skin: Array) -> void:
+	var a: Vector3 = tri[0]
+	var b: Vector3 = tri[1]
+	var c: Vector3 = tri[2]
+	var n := (b - a).cross(c - a).normalized()
+	for v in tri:
+		st.set_color(color)
+		st.set_normal(n)
+		st.set_bones(skin[0])
+		st.set_weights(skin[1])
+		st.add_vertex(v)

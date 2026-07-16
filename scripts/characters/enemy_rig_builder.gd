@@ -122,28 +122,51 @@ static func _build_construct(skel: Skeleton3D) -> void:
 		_attach(skel, b, _box(Vector3(0.25, 0.6, 0.15)), Color(0.3, 0.0, 0.6), 1.5)
 
 
-static func _box(s: Vector3) -> BoxMesh:
-	var m := BoxMesh.new()
-	m.size = s
-	return m
+static func _box(s: Vector3) -> ArrayMesh:
+	return ModularHeroBuilder._module(s, 0.62)
 
 
-static func _sphere(r: float) -> SphereMesh:
-	var m := SphereMesh.new()
-	m.radius = r
-	m.height = r * 2
-	return m
+static func _sphere(r: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var top := Vector3(0, r, 0)
+	var bottom := Vector3(0, -r, 0)
+	for i in 8:
+		var a0 := TAU * float(i) / 8.0
+		var a1 := TAU * float(i + 1) / 8.0
+		var p0 := Vector3(cos(a0) * r, 0, sin(a0) * r)
+		var p1 := Vector3(cos(a1) * r, 0, sin(a1) * r)
+		_add_face(st, [top, p0, p1])
+		_add_face(st, [bottom, p1, p0])
+	return st.commit()
 
 
-static func _cyl(r: float, h: float) -> CylinderMesh:
-	var m := CylinderMesh.new()
-	m.top_radius = r
-	m.bottom_radius = r
-	m.height = h
-	return m
+static func _cyl(r: float, h: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 8:
+		var a0 := TAU * float(i) / 8.0
+		var a1 := TAU * float(i + 1) / 8.0
+		var b0 := Vector3(cos(a0) * r, -h * 0.5, sin(a0) * r)
+		var b1 := Vector3(cos(a1) * r, -h * 0.5, sin(a1) * r)
+		var t0 := Vector3(cos(a0) * r * 0.86, h * 0.5, sin(a0) * r * 0.86)
+		var t1 := Vector3(cos(a1) * r * 0.86, h * 0.5, sin(a1) * r * 0.86)
+		_add_face(st, [b0, b1, t1])
+		_add_face(st, [b0, t1, t0])
+		_add_face(st, [Vector3(0, -h * 0.5, 0), b1, b0])
+		_add_face(st, [Vector3(0, h * 0.5, 0), t0, t1])
+	return st.commit()
 
 
-static func _wedge() -> PrismMesh:
-	var m := PrismMesh.new()
-	m.size = Vector3(0.9, 0.8, 0.7)
-	return m
+static func _wedge() -> ArrayMesh:
+	return ModularHeroBuilder._fin(Vector3(0.9, 0.8, 0.7))
+
+
+static func _add_face(st: SurfaceTool, points: Array) -> void:
+	var a: Vector3 = points[0]
+	var b: Vector3 = points[1]
+	var c: Vector3 = points[2]
+	var n := (b - a).cross(c - a).normalized()
+	for v in points:
+		st.set_normal(n)
+		st.add_vertex(v)

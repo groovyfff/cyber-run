@@ -11,10 +11,10 @@ const BUILDING_MAX_HEIGHT := 40.0
 # District color palettes
 const DISTRICT_COLORS := {
 	0: { # Meridian Heights - bright, daytime
-		"primary": Color(0.7, 0.8, 0.9),
-		"secondary": Color(0.5, 0.6, 0.8),
+		"primary": Color(0.62, 0.76, 0.86),
+		"secondary": Color(0.24, 0.42, 0.58),
 		"accent": Color(0.0, 0.83, 1.0),
-		"ground": Color(0.6, 0.65, 0.7),
+		"ground": Color(0.16, 0.23, 0.32),
 		"glass": Color(0.3, 0.6, 0.9, 0.5),
 	},
 	1: { # Foundry Arc - industrial, dusk
@@ -36,21 +36,34 @@ const DISTRICT_COLORS := {
 static func create_rooftop_platform(length: float, district: int) -> Node3D:
 	var root := Node3D.new()
 	root.name = "RooftopPlatform"
-	
+
 	var colors: Dictionary = DISTRICT_COLORS.get(district, DISTRICT_COLORS[0])
 	
-	# Main running surface - 3 lanes wide
+	# Authored chamfered roof deck — a custom ArrayMesh rather than a visible
+	# debug BoxMesh. Collision remains a cheap invisible box.
 	var surface := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(LANE_WIDTH * 3.0 + 1.0, 0.5, length)
-	surface.mesh = box
-	surface.position = Vector3(0, -0.25, -length * 0.5)
+	surface.mesh = _deck_mesh(LANE_WIDTH * 3.0 + 1.0, length, 0.5)
+	surface.position = Vector3(0, 0, 0)
 	
 	var surface_mat := StandardMaterial3D.new()
 	surface_mat.albedo_color = colors["ground"]
 	surface_mat.roughness = 0.8
+	surface_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	surface.material_override = surface_mat
 	root.add_child(surface)
+
+	# Three inset runway plates break up the surface and visually lock each lane.
+	for lane in [-1, 0, 1]:
+		var plate := MeshInstance3D.new()
+		plate.mesh = _chamfered_panel_mesh(2.62, length - 1.2, 0.035)
+		plate.position = Vector3(float(lane) * LANE_WIDTH, 0.018, -0.6)
+		var pm := StandardMaterial3D.new()
+		pm.albedo_color = colors["ground"].lightened(0.07 if lane == 0 else 0.035)
+		pm.metallic = 0.25
+		pm.roughness = 0.65
+		pm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		plate.material_override = pm
+		root.add_child(plate)
 	
 	# Collision for running surface
 	var static_body := StaticBody3D.new()
@@ -64,35 +77,52 @@ static func create_rooftop_platform(length: float, district: int) -> Node3D:
 	root.add_child(static_body)
 	
 	# Lane markings
-	for lane in [-1, 0, 1]:
-		if lane == 0:
-			continue
-		var divider_pos := float(lane) * LANE_WIDTH - LANE_WIDTH * 0.5
+	for lane in [-1, 1]:
+		var divider_pos := float(lane) * LANE_WIDTH * 0.5
 		var divider := MeshInstance3D.new()
-		var div_box := BoxMesh.new()
-		div_box.size = Vector3(0.05, 0.52, length)
-		divider.mesh = div_box
-		divider.position = Vector3(divider_pos, -0.01, -length * 0.5)
+		divider.mesh = _chamfered_panel_mesh(0.055, length - 1.0, 0.025)
+		divider.position = Vector3(divider_pos, 0.045, -0.5)
 		var div_mat := StandardMaterial3D.new()
 		div_mat.albedo_color = colors["accent"] * 0.5
 		div_mat.emission_enabled = true
-		div_mat.emission = colors["accent"] * 0.3
+		div_mat.emission = colors["accent"]
+		div_mat.emission_energy_multiplier = 2.0
+		div_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		divider.material_override = div_mat
 		root.add_child(divider)
-	
-	# Edge barriers (low walls)
+
+	# Rhythmic navigation dashes reinforce speed and make lane depth readable.
+	var dash_mat := StandardMaterial3D.new()
+	dash_mat.albedo_color = colors["accent"]
+	dash_mat.emission_enabled = true
+	dash_mat.emission = colors["accent"]
+	dash_mat.emission_energy_multiplier = 2.4
+	dash_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for z in range(3, int(length), 7):
+		for x in [-1.5, 1.5]:
+			var dash := MeshInstance3D.new()
+			dash.mesh = _chamfered_panel_mesh(0.11, 2.2, 0.02)
+			dash.position = Vector3(x, 0.065, -float(z))
+			dash.material_override = dash_mat
+			root.add_child(dash)
+
+	# Open safety rails: custom faceted beams plus pylons retain skyline views.
 	for side_i in [-1, 1]:
 		var edge := MeshInstance3D.new()
-		var edge_box := BoxMesh.new()
-		edge_box.size = Vector3(0.3, 1.0, length)
-		edge.mesh = edge_box
+		edge.mesh = _chamfered_panel_mesh(0.18, length, 0.16)
 		var x_pos: float = float(side_i) * (LANE_WIDTH * 1.5 + 0.65)
-		edge.position = Vector3(x_pos, 0.25, -length * 0.5)
+		edge.position = Vector3(x_pos, 0.62, 0)
 		var edge_mat := StandardMaterial3D.new()
 		edge_mat.albedo_color = colors["primary"]
 		edge.material_override = edge_mat
 		root.add_child(edge)
-		
+		for z in range(0, int(length) + 1, 6):
+			var pylon := MeshInstance3D.new()
+			pylon.mesh = _vertical_pylon_mesh()
+			pylon.position = Vector3(x_pos, 0, -float(z))
+			pylon.material_override = edge_mat
+			root.add_child(pylon)
+
 		# Edge collision
 		var edge_body := StaticBody3D.new()
 		edge_body.position = Vector3(x_pos, 0.25, -length * 0.5)
@@ -107,6 +137,58 @@ static func create_rooftop_platform(length: float, district: int) -> Node3D:
 	add_district_props(root, district, length)
 	add_foreground_kit(root, district, length)
 	return root
+
+
+static func _deck_mesh(width: float, length: float, depth: float) -> ArrayMesh:
+	var half := width * 0.5
+	var vertices: Array[Vector3] = [
+		Vector3(-half, 0, 0), Vector3(half, 0, 0), Vector3(half, 0, -length), Vector3(-half, 0, -length),
+		Vector3(-half - 0.28, -0.18, 0), Vector3(half + 0.28, -0.18, 0), Vector3(half + 0.28, -0.18, -length), Vector3(-half - 0.28, -0.18, -length),
+		Vector3(-half, -depth, 0), Vector3(half, -depth, 0), Vector3(half, -depth, -length), Vector3(-half, -depth, -length),
+	]
+	var tris := [
+		[0, 1, 2], [0, 2, 3], [0, 4, 5], [0, 5, 1], [3, 2, 6], [3, 6, 7],
+		[0, 3, 7], [0, 7, 4], [1, 5, 6], [1, 6, 2], [4, 7, 11], [4, 11, 8],
+		[5, 9, 10], [5, 10, 6], [8, 11, 10], [8, 10, 9],
+	]
+	return _surface_from_tris(vertices, tris)
+
+
+static func _chamfered_panel_mesh(width: float, length: float, height: float) -> ArrayMesh:
+	var x := width * 0.5
+	var c := minf(0.16, x * 0.35)
+	var z0 := 0.0
+	var z1 := -length
+	var vertices: Array[Vector3] = [
+		Vector3(-x + c, height, z0), Vector3(x - c, height, z0), Vector3(x, height, z0 - c),
+		Vector3(x, height, z1 + c), Vector3(x - c, height, z1), Vector3(-x + c, height, z1),
+		Vector3(-x, height, z1 + c), Vector3(-x, height, z0 - c),
+	]
+	var tris := [[0, 1, 2], [0, 2, 7], [7, 2, 3], [7, 3, 6], [6, 3, 4], [6, 4, 5]]
+	return _surface_from_tris(vertices, tris)
+
+
+static func _vertical_pylon_mesh() -> ArrayMesh:
+	var vertices: Array[Vector3] = [
+		Vector3(-0.13, 0, -0.12), Vector3(0.13, 0, -0.12), Vector3(0.09, 0.85, -0.08), Vector3(-0.09, 0.85, -0.08),
+		Vector3(-0.13, 0, 0.12), Vector3(0.13, 0, 0.12), Vector3(0.09, 0.85, 0.08), Vector3(-0.09, 0.85, 0.08),
+	]
+	var tris := [[0,1,2],[0,2,3],[4,7,6],[4,6,5],[0,4,5],[0,5,1],[3,2,6],[3,6,7],[1,5,6],[1,6,2],[0,3,7],[0,7,4]]
+	return _surface_from_tris(vertices, tris)
+
+
+static func _surface_from_tris(vertices: Array[Vector3], tris: Array) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ids in tris:
+		var a: Vector3 = vertices[ids[0]]
+		var b: Vector3 = vertices[ids[1]]
+		var c: Vector3 = vertices[ids[2]]
+		var n := (b - a).cross(c - a).normalized()
+		for v in [a, b, c]:
+			st.set_normal(n)
+			st.add_vertex(v)
+	return st.commit()
 
 
 static func add_foreground_kit(root: Node3D, district: int, length: float) -> void:
@@ -367,7 +449,7 @@ static func create_building_decoration(district: int, side: int, z_pos: float) -
 		window.mesh = w_box
 		var y_pos := -height * 0.5 + float(i) * 3.0 + 1.5
 		window.position = building.position + Vector3(0, y_pos, depth * 0.5 + 0.03)
-		
+
 		var w_mat := StandardMaterial3D.new()
 		w_mat.albedo_color = colors["glass"]
 		w_mat.emission_enabled = true
@@ -384,15 +466,14 @@ static func create_obstacle_barrier(lane: int, height: float = 1.5) -> Node3D:
 	root.name = "Obstacle_Barrier"
 	
 	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(LANE_WIDTH * 0.8, height, 0.5)
-	mesh.mesh = box
+	mesh.mesh = ModularHeroBuilder._module(Vector3(LANE_WIDTH * 0.8, height, 0.62), 0.72)
 	mesh.position = Vector3(float(lane) * LANE_WIDTH, height * 0.5, 0)
 	
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.8, 0.2, 0.1)
 	mat.emission_enabled = true
-	mat.emission = Color(0.8, 0.2, 0.1) * 0.3
+	mat.emission = Color(1.0, 0.12, 0.06)
+	mat.emission_energy_multiplier = 0.7
 	mesh.material_override = mat
 	root.add_child(mesh)
 	
@@ -421,10 +502,8 @@ static func create_obstacle_low(lane: int) -> Node3D:
 	root.name = "Obstacle_Low"
 	
 	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(LANE_WIDTH * 0.8, 0.8, 1.0)
-	mesh.mesh = box
-	mesh.position = Vector3(float(lane) * LANE_WIDTH, 0.4, 0)
+	mesh.mesh = ModularHeroBuilder._module(Vector3(LANE_WIDTH * 0.86, 0.48, 0.72), 0.55)
+	mesh.position = Vector3(float(lane) * LANE_WIDTH, 1.62, 0)
 	
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.9, 0.6, 0.1)
@@ -439,7 +518,7 @@ static func create_obstacle_low(lane: int) -> Node3D:
 	area.collision_mask = 1
 	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(LANE_WIDTH * 0.8, 0.8, 1.0)
+	shape.size = Vector3(LANE_WIDTH * 0.86, 0.48, 0.72)
 	col.shape = shape
 	area.add_child(col)
 	root.add_child(area)
@@ -460,9 +539,7 @@ static func create_obstacle_full_wall(gap_lane: int) -> Node3D:
 		if lane == gap_lane:
 			continue
 		var mesh := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(LANE_WIDTH * 0.9, 3.0, 0.4)
-		mesh.mesh = box
+		mesh.mesh = ModularHeroBuilder._module(Vector3(LANE_WIDTH * 0.9, 3.0, 0.55), 0.82)
 		mesh.position = Vector3(float(lane) * LANE_WIDTH, 1.5, 0)
 		
 		var mat := StandardMaterial3D.new()
