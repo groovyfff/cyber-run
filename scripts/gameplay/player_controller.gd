@@ -366,7 +366,7 @@ func start_slide() -> void:
 func start_attack() -> void:
 	if current_state == PlayerState.DEFEAT or current_state == PlayerState.VICTORY:
 		return
-	enter_state(PlayerState.ATTACK)
+	enter_state(PlayerState.FINISHER if combo_count >= 5 else PlayerState.ATTACK)
 
 
 func start_filament() -> void:

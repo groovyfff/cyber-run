@@ -166,6 +166,16 @@ func perform_attack() -> void:
 		AudioManager.play_sfx("attack_miss")
 
 
+func perform_finisher() -> bool:
+	var target := _find_nearest_enemy()
+	if target == null:
+		AudioManager.play_sfx("attack_miss")
+		return false
+	finisher(target)
+	AudioManager.play_sfx("heavy_attack")
+	return true
+
+
 func _find_nearest_enemy() -> Node3D:
 	if enemy_director == null or player == null:
 		return null

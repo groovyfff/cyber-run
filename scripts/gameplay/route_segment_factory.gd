@@ -135,6 +135,23 @@ static func get_template_for_mission(mission_index: int, segment_index: int, is_
 			3: return "filament_gap"
 			_: return "straight_shards"
 
+	# Guarantee that objective-specific traversal and encounters occur before
+	# each mission's distance target. The former global rotation could place an
+	# objective template beyond the finish line (m06 contained no wall runs).
+	match mission_index:
+		1:
+			if segment_index in [3, 7, 11, 15, 19]: return "slide_tunnel"
+		2:
+			if segment_index % 3 == 2: return "enemy_lane_%d" % (segment_index % 3)
+		3:
+			if segment_index in [3, 8, 13]: return "filament_gap"
+		6:
+			if segment_index in [3, 7, 11]: return "wall_run_left" if segment_index != 7 else "wall_run_right"
+		7, 8, 12, 13:
+			if segment_index % 3 == 2: return "enemy_lane_%d" % (segment_index % 3)
+		11:
+			if segment_index in [3, 8, 13, 18, 23]: return "filament_gap"
+
 	if segment_index == 0:
 		return "straight_clear"
 

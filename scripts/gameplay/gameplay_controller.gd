@@ -443,7 +443,8 @@ func _on_player_state_changed(_old, new_state) -> void:
 			if not _damage_active_boss(10.0):
 				combat.perform_attack()
 		player.PlayerState.FINISHER:
-			MissionManager.update_objective("finisher", 1)
+			if combat.perform_finisher():
+				MissionManager.update_objective("finisher", 1)
 	_update_hud_objective()
 
 
