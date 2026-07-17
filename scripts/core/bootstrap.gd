@@ -4,7 +4,7 @@ extends Node
 # ---------------------------------------------------------------------------
 # Properties
 # ---------------------------------------------------------------------------
-@export var menu_scene_path: String = "res://scenes/menus/menu_root.tscn"
+@export var menu_scene_path: String = "res://scenes/neon/neon_game.tscn"
 var _load_progress: float = 0.0
 var _init_complete: bool = false
 
@@ -60,7 +60,7 @@ func _transition_to_menu() -> void:
 
 
 func _fallback_to_gameplay() -> void:
-	var gameplay_path := "res://scenes/gameplay/gameplay.tscn"
+	var gameplay_path := "res://scenes/neon/neon_game.tscn"
 	if ResourceLoader.exists(gameplay_path):
 		get_tree().change_scene_to_file(gameplay_path)
 	else:

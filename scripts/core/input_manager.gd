@@ -47,7 +47,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_process_touch_input(event)
 
 	# Auto-buffer mapped actions on press
-	for action_name: String in ["move_left", "move_right", "jump", "slide", "attack", "filament", "dodge"]:
+	for action_name: String in ["move_left", "move_right", "jump", "slide"]:
 		if event.is_action_pressed(action_name):
 			buffer_action(action_name)
 

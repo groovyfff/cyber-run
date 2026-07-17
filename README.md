@@ -1,95 +1,49 @@
-# Aetherline: Skyline Rift
+# Neon Velocity: Null Run
 
-Third-person 3D lane-based action runner for **CrazyGames**, built with **Godot 4.7** (GL Compatibility / WebGL 2).
+Original third-person endless cyber runner for Godot 4.7, WebGL 2, and CrazyGames.
+The production build contains one mode: **Endless Run**.
 
-## Engine
+## Play flow
 
-- Godot 4.7.stable
-- GDScript
-- Renderer: `gl_compatibility`
-
-## Build
-
-```bash
-# Export Web release (requires Godot 4.7+ with export templates)
-godot --headless --path . --export-release "Web" build/web/index.html
-
-# Validate and package release ZIP
-python3 scripts/qa/validate_release.py
-```
-
-Output ZIP: `release/aetherline-skyline-rift-crazygames.zip`
-
-## Local testing
-
-```bash
-cd build/web
-python3 -m http.server 8080
-# Open http://localhost:8080/index.html
-```
-
-Use Chrome or Edge for best results. Firefox is supported; Safari compatibility is attempted.
+Loading → Main Menu → 3–2–1 → Endless Run → Collision/Gap Death → Results.
+Restart begins a new countdown with one click.
 
 ## Controls
 
-| Action | Keyboard | Mouse | Touch |
-|--------|----------|-------|-------|
-| Move left/right | A / D or arrows | — | Swipe |
-| Jump | W / Up / Space | — | Swipe up |
-| Slide | S / Down | — | Swipe down |
-| Attack | J | Left click | Tap |
-| Filament | K | Right click | Hold button |
-| Dodge / Ability | Shift | — | Ability button |
-| Pause | Escape | — | Pause HUD |
+| Action | Keyboard | Touch |
+|---|---|---|
+| Lane left/right | A/D or arrow keys | Swipe left/right |
+| Jump | W, Up, or Space | Swipe up |
+| Slide | S or Down | Swipe down |
+| Pause | Escape | PAUSE button |
 
-## SDK integration
-
-- HTML shell loads `https://sdk.crazygames.com/crazygames-sdk-v3.js` before the Godot engine.
-- `scripts/platform/crazygames_bridge.gd` (autoload `PlatformBridge`) calls:
-  - `SDK.init()` via JS bridge
-  - `gameplayStart()` / `gameplayStop()`
-  - `sdkGameLoadingStart()` / `sdkGameLoadingStop()`
-  - Midgame and rewarded ads
-  - Platform `muteAudio` override
-- `scripts/platform/ad_service.gd` pauses gameplay/audio during ads.
-- `scripts/save/safe_save_service.gd` uses CrazyGames Data when available, guarded
-  localStorage otherwise, and an in-memory fallback when persistent storage fails.
-
-## Performance settings
-
-Quality tiers in `PerformanceManager`: low / medium / high — adjusts particles, shadows, enemy cap, and environment density.
-
-## Content
-
-- 15 missions (1 tutorial + 11 campaign + 3 boss)
-- 6 playable characters
-- 3 districts, 30 route segment templates
-- 8 enemy archetypes, 3 bosses
-- Endless mode
-
-## QA and reports
+## Build and local browser test
 
 ```bash
-python3 scripts/qa/sdk_test.py
-godot --headless --path . -s res://scripts/qa/route_stress_test.gd
-python3 scripts/qa/validate_release.py
-# Optional browser capture (venv + Playwright):
-python3 -m venv .venv-qa && .venv-qa/bin/pip install playwright
-.venv-qa/bin/playwright install chromium
-.venv-qa/bin/python scripts/qa/browser_audit.py
+cd /home/fsociety2/game2
+godot --headless --path . --export-release "Web" build/web/index.html
+cd build/web
+python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Reports: `QA_REPORT.md`, `NORMAL_USER_FLOW_REPORT.md`, `VISUAL_QA_REPORT.md`,
-`GAMEPLAY_FEEL_REPORT.md`, `MOBILE_QA_REPORT.md`, `TOUCH_ACTION_TEST_REPORT.md`,
-`BOSS_FAIRNESS_REPORT.md`, `ANIMATION_VISUAL_AUDIT.md`, `PERFORMANCE_REPORT.md`,
-`SDK_TEST_REPORT.md`, `BUILD_SIZE_REPORT.md`, and `ORIGINAL_IP_REPORT.md`.
+Open `http://127.0.0.1:8765/index.html`.
 
-**Production status (2026-07-16):** Exportable and playable with the CrazyGames SDK
-wired, but **not certified production-ready**. All six characters have distinct
-original code-generated skeletal meshes; they are not authored GLB assets, several
-visual and combat systems remain below the requested production bar, and multiple
-absolute QA gates are incomplete. See `QA_REPORT.md` and `VISUAL_QA_REPORT.md`.
+Package validation:
 
-## License
+```bash
+python3 scripts/qa/validate_release.py
+```
 
-See `LICENSES.md`.
+Output: `release/neon-velocity-null-run-crazygames.zip`.
+
+## Editable original assets
+
+- Player source: `assets/source/player/neon_runner.blend`
+- Player runtime model: `assets/models/player/neon_runner.glb`
+- Environment source: `assets/source/environment/neon_kit.blend`
+- Environment runtime kit: `assets/models/environment/neon_kit.glb`
+- Atlas sources: `assets/textures/`
+- Original compressed music and effects: `assets/audio/`
+
+Blender sources, QA scenes, old campaign content, and test artifacts are excluded
+from the Web export. See `LICENSES.md` for provenance.

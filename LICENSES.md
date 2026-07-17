@@ -1,32 +1,30 @@
-# Licenses
+# Licenses and asset provenance
 
-## Engine
+## Engine and platform
 
-- **Godot Engine** — MIT License — https://godotengine.org/license
+- Godot Engine 4 — MIT License — <https://godotengine.org/license>
+- CrazyGames SDK v3 — loaded at runtime from the platform's official HTTPS URL.
 
-## Game content
+## Original project content
 
-All characters, environments, UI, shaders, scripts, and procedural audio in this repository are original works created for *Aetherline: Skyline Rift*.
+All production game code, title treatment, UI, player design, player mesh,
+armature, animation clips, environment kit, obstacle meshes, texture atlases,
+music, and sound effects in **Neon Velocity: Null Run** were created for this
+project and contain no bundled third-party game art, animation, or audio.
 
-### Character and enemy rigs (code-generated, original IP)
+Editable sources:
 
-| Asset | Source | License |
-|-------|--------|---------|
-| Six shared-skeleton hero variants (`modular_hero_builder.gd`, `humanoid_skin_mesh.gd`) | Original, created in-project | Proprietary / project-owned |
-| Procedural hero animator (`scripts/characters/character_animator.gd`) | Original, created in-project | Proprietary / project-owned |
-| Scarf secondary motion (`scripts/characters/scarf_secondary_motion.gd`) | Original, created in-project | Proprietary / project-owned |
-| Enemy rigs ×8 (`scripts/characters/enemy_rig_builder.gd`) | Original, created in-project | Proprietary / project-owned |
-| Boss rigs ×3 (`scripts/characters/boss_rig_builder.gd`, `boss_animator.gd`) | Original, created in-project | Proprietary / project-owned |
+- `assets/source/player/neon_runner.blend`
+- `assets/source/environment/neon_kit.blend`
+- `tools/create_neon_assets.py`
+- `tools/generate_neon_audio.py`
 
-The hero rigs use weighted `ArrayMesh` surfaces and `Skeleton3D`; enemy and boss
-rigs use designed modular mesh attachments. No third-party character models,
-textures, audio, or animation clips are bundled. No Blender or GLB source asset is
-claimed because none is present.
+Runtime assets:
 
-## Third-party services
+- `assets/models/player/neon_runner.glb`
+- `assets/models/environment/neon_kit.glb`
+- `assets/audio/music/*.ogg`
+- `assets/audio/sfx/*.ogg`
+- `assets/textures/*.png`
 
-- **CrazyGames HTML5 SDK v3** — loaded from `https://sdk.crazygames.com/crazygames-sdk-v3.js` at runtime per CrazyGames platform requirements.
-
-## Fonts
-
-Uses Godot/engine default system fonts (no bundled commercial fonts).
+The UI uses Godot's bundled fallback font; no commercial font file is shipped.

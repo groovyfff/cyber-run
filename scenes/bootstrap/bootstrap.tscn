@@ -14,7 +14,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.03, 0.08, 1)
+color = Color(0.003, 0.008, 0.02, 1)
 
 [node name="VBox" type="VBoxContainer" parent="LoadingUI"]
 anchors_preset = 8
@@ -32,12 +32,12 @@ alignment = 1
 
 [node name="Title" type="Label" parent="LoadingUI/VBox"]
 horizontal_alignment = 1
-text = "AETHERLINE"
+text = "NEON VELOCITY"
 
 [node name="Subtitle" type="Label" parent="LoadingUI/VBox"]
 horizontal_alignment = 1
-text = "SKYLINE RIFT"
+text = "N U L L   R U N"
 
 [node name="LoadingLabel" type="Label" parent="LoadingUI/VBox"]
 horizontal_alignment = 1
-text = "Initialising..."
+text = "SYNCHRONISING GRID..."

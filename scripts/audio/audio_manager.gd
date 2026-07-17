@@ -2,8 +2,6 @@
 ## Manages Master, Music, SFX, UI buses and dynamic AudioStreamPlayer nodes.
 extends Node
 
-const ProceduralAudio := preload("res://scripts/audio/procedural_audio_bank.gd")
-
 signal music_changed(track_name: String)
 signal volume_changed(bus_name: String, volume: float)
 
@@ -100,12 +98,13 @@ func play_music(track_name: String) -> void:
 			_fade_out_then_play(path)
 		else:
 			_music_player.stream = load(path)
+			if _music_player.stream is AudioStreamOggVorbis:
+				(_music_player.stream as AudioStreamOggVorbis).loop = true
 			_music_player.volume_db = 0.0
 			_music_player.play()
 	else:
-		_music_player.stream = ProceduralAudio.get_stream(track_name)
-		_music_player.volume_db = -6.0
-		_music_player.play()
+		push_warning("Missing production music asset: %s" % track_name)
+		return
 
 	music_changed.emit(track_name)
 
@@ -117,6 +116,8 @@ func _fade_out_then_play(new_path: String) -> void:
 	_fade_tween.tween_property(_music_player, "volume_db", -40.0, MUSIC_FADE_DURATION)
 	_fade_tween.tween_callback(func() -> void:
 		_music_player.stream = load(new_path)
+		if _music_player.stream is AudioStreamOggVorbis:
+			(_music_player.stream as AudioStreamOggVorbis).loop = true
 		_music_player.volume_db = 0.0
 		_music_player.play()
 	)
@@ -148,12 +149,12 @@ func play_sfx(sfx_name: String, bus_override: String = "SFX") -> void:
 	if not ResourceLoader.exists(path):
 		path = "res://assets/audio/sfx/%s.mp3" % sfx_name
 
+	if not ResourceLoader.exists(path):
+		push_warning("Missing production SFX asset: %s" % sfx_name)
+		return
 	var player: AudioStreamPlayer = _get_available_sfx_player()
 	player.bus = bus_override
-	if ResourceLoader.exists(path):
-		player.stream = load(path)
-	else:
-		player.stream = ProceduralAudio.get_stream(sfx_name)
+	player.stream = load(path)
 	player.play()
 
 

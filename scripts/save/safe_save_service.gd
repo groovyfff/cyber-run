@@ -5,36 +5,27 @@ extends Node
 signal save_completed(success: bool)
 signal load_completed(success: bool)
 
-const SAVE_KEY: String = "aetherline_save_v1"
+const SAVE_KEY: String = "neon_velocity_save_v2"
 
 enum StorageMethod { CRAZYGAMES, LOCALSTORAGE, MEMORY }
 
-var save_version: int = 1
+var save_version: int = 2
 var save_data: Dictionary = {}
 var storage_method: StorageMethod = StorageMethod.MEMORY
 
 var _default_save: Dictionary = {
-	"version": 1,
-	"characters_unlocked": ["kestrel_9"],
-	"character_levels": {},
-	"aether_shards": 0,
-	"core_tokens": 0,
-	"missions_completed": [],
-	"high_scores": {},
+	"version": 2,
+	"neon_best": 0,
 	"settings": {
 		"master_vol": 1.0,
 		"music_vol": 0.8,
 		"sfx_vol": 1.0,
 		"quality": 1,
 		"reduced_shake": false,
+		"reduced_flashes": false,
 		"reduced_motion": false,
 		"left_handed": false,
 	},
-	"daily_challenge": {
-		"last_date": "",
-		"completed": false,
-	},
-	"endless_best": 0,
 }
 
 
@@ -125,6 +116,11 @@ func _save_to_localstorage() -> bool:
 
 func enable_crazy_data() -> void:
 	if not OS.has_feature("web") or not PlatformBridge.is_initialized:
+		return
+	# The SDK also initializes on localhost with environment="local". Cloud
+	# data there is an ephemeral test shim, so localStorage must remain the
+	# authoritative persistent backend outside the actual portal.
+	if PlatformBridge.sdk_environment != "crazygames":
 		return
 	# The SDK data module handles both signed-in cloud sync and CrazyGames guest
 	# storage. Preserve the local fallback when this is the first SDK launch.

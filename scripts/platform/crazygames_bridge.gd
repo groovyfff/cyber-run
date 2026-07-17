@@ -34,16 +34,16 @@ func init_sdk() -> void:
 	var result: Variant = _js_eval("""
 		(function() {
 			try {
-				if (window.__aetherlineSdkState === 'ready') return 'ready';
-				if (window.__aetherlineSdkState === 'error') return 'error';
-				if (window.__aetherlineSdkState === 'initializing') return 'initializing';
+				if (window.__neonVelocitySdkState === 'ready') return 'ready';
+				if (window.__neonVelocitySdkState === 'error') return 'error';
+				if (window.__neonVelocitySdkState === 'initializing') return 'initializing';
 				if (typeof window.CrazyGames !== 'undefined' && window.CrazyGames.SDK) {
-					window.__aetherlineSdkState = 'initializing';
+					window.__neonVelocitySdkState = 'initializing';
 					Promise.resolve(window.CrazyGames.SDK.init()).then(function() {
-						window.__aetherlineSdkState = 'ready';
+						window.__neonVelocitySdkState = 'ready';
 					}).catch(function(error) {
-						window.__aetherlineSdkError = String(error && (error.message || error));
-						window.__aetherlineSdkState = 'error';
+						window.__neonVelocitySdkError = String(error && (error.message || error));
+						window.__neonVelocitySdkState = 'error';
 					});
 					return 'initializing';
 				}
