@@ -200,7 +200,9 @@ func _on_player_death(kind: String) -> void:
 	_trail_left.visible = false; _trail_right.visible = false
 	if not _reduced_flashes:
 		flash.color = Color(DANGER.r,DANGER.g,DANGER.b,.72); flash.visible=true
-		create_tween().tween_property(flash,"modulate:a",0.0,.2).tween_callback(func(): flash.visible=false; flash.modulate.a=1.0)
+		var tw = create_tween()
+		tw.tween_property(flash,"modulate:a",0.0,.2)
+		tw.tween_callback(func(): flash.visible=false; flash.modulate.a=1.0)
 	_fragments.global_position = player.global_position + Vector3(0,.8,0)
 	_fragments.restart(); _fragments.emitting = true
 	player.play_death()
