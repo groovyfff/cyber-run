@@ -1,0 +1,13 @@
+{
+  "viewport": "821x462",
+  "initial_lane": 1,
+  "left_swipe_target": 0,
+  "right_swipe_target": 1,
+  "up_swipe_y": 1.69,
+  "down_swipe_sliding": true,
+  "pause_touch_state": "PAUSED",
+  "resume_touch_state": "RUNNING",
+  "page_errors": [],
+  "portrait_viewport": "450x800",
+  "portrait_screenshot": "qa/screenshots/neon_velocity_final/12-portrait-rotation-prompt.png"
+}

@@ -1,0 +1,100 @@
+{
+  "url": "http://127.0.0.1:8765/index.html",
+  "visible_ui_only": true,
+  "page_errors": [],
+  "console_errors": [],
+  "countdown_score": 0,
+  "running_initial_score": 0,
+  "score_events": [
+    [
+      2.896,
+      2
+    ]
+  ],
+  "pause_score_before": 2,
+  "pause_score_after_2_2s": 2,
+  "collision_target": {
+    "distance": 41.9,
+    "kind": "energy_wall",
+    "lane": 2
+  },
+  "death_state": {
+    "approaching": [
+      {
+        "distance": 36.1,
+        "kind": "energy_wall",
+        "lane": 2
+      }
+    ],
+    "best": 0,
+    "elapsed": 6.77,
+    "impact_source": "overhead_frame",
+    "lane": 1,
+    "lane_queue": 0,
+    "nearest_hazard": {
+      "distance": 36.1,
+      "kind": "energy_wall",
+      "lane": 2
+    },
+    "node_count": 321,
+    "object_count": 2021,
+    "run_active": false,
+    "score": 6,
+    "segments": 17,
+    "segments_generated": 23,
+    "sliding": false,
+    "speed": 14.6,
+    "state": "DYING",
+    "target_lane": 2,
+    "y": 0.39
+  },
+  "result_state": {
+    "approaching": [
+      {
+        "distance": 36.1,
+        "kind": "energy_wall",
+        "lane": 2
+      }
+    ],
+    "best": 6,
+    "elapsed": 6.77,
+    "impact_source": "overhead_frame",
+    "lane": 1,
+    "lane_queue": 0,
+    "nearest_hazard": {
+      "distance": 36.1,
+      "kind": "energy_wall",
+      "lane": 2
+    },
+    "node_count": 321,
+    "object_count": 2020,
+    "run_active": false,
+    "score": 6,
+    "segments": 17,
+    "segments_generated": 23,
+    "sliding": false,
+    "speed": 14.6,
+    "state": "RESULTS",
+    "target_lane": 2,
+    "y": 0.39
+  },
+  "saved_best": 6,
+  "persisted_best_after_refresh": 6,
+  "wall_clock_s": 40.1,
+  "screenshots": [
+    "qa/screenshots/neon_velocity_final/01-main-menu.png",
+    "qa/screenshots/neon_velocity_final/02-countdown.png",
+    "qa/screenshots/neon_velocity_final/03-early-run.png",
+    "qa/screenshots/neon_velocity_final/04-pause.png",
+    "qa/screenshots/neon_velocity_final/05-lane-change.png",
+    "qa/screenshots/neon_velocity_final/06-jump.png",
+    "qa/screenshots/neon_velocity_final/07-slide.png",
+    "qa/screenshots/neon_velocity_final/08-collision-death.png",
+    "qa/screenshots/neon_velocity_final/09-results-new-record.png",
+    "qa/screenshots/neon_velocity_final/10-one-click-restart.png",
+    "qa/screenshots/neon_velocity_final/11-best-after-refresh.png",
+    "qa/screenshots/neon_velocity_final/12-portrait-rotation-prompt.png",
+    "qa/screenshots/neon_velocity_final/13-performance-60s.png",
+    "qa/screenshots/neon_velocity_final/14-endurance-5min.png"
+  ]
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release validation for Aetherline: Skyline Rift CrazyGames build."""
+"""Release validation for Neon Velocity: Null Run CrazyGames build."""
 from __future__ import annotations
 
 import json
@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build" / "web"
 RELEASE = ROOT / "release"
-ZIP_NAME = "aetherline-skyline-rift-crazygames.zip"
+ZIP_NAME = "neon-velocity-null-run-crazygames.zip"
 
 PROHIBITED_TERMS = [
     "spider-man", "spiderman", "spider man", "marvel", "spider-verse",

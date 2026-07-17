@@ -1,18 +1,9 @@
 # Gameplay Feel Report
 
-Verified in the exported browser build: automatic forward movement, three lanes,
-queued lane changes, jump/coyote/input buffering, slide collision resize, vault,
-left/right wall run, wall jump, Filament pull/swing presentation, attack/heavy/air
-attack paths, dodge/perfect-dodge feedback, flow tiers, pause/resume, results,
-restart, mission progression, character abilities/upgrades and Endless.
+The production loop is a pure three-lane endless runner with automatic forward motion. Combat, attacks, enemies, finishers, Filament actions, bosses, and mission objectives were removed.
 
-The strongest browser evidence is in `qa/screenshots/final_release/`, including
-`wall-run-m06-12.png`, `wall-run-m06-26.png`, `wall-run-m06-40.png`, the touch
-action captures, and the mission/boss result captures.
+Implemented and exercised in the exported browser build: queued smooth lane changes, buffered jump, coyote time, slide collider replacement, frame-rate-independent forward speed, pause/resume, FOV scaling, lane-aware camera anticipation, trails, impact flash, hit-stop, slow-time death, geometric fragments, results, restart, and persistent best score.
 
-Material limitations remain. Normal running attacks do not reliably acquire and
-defeat enemies at route speed, so enemy/finisher objectives can miss. Boss phase
-mechanics and combat depth do not yet match the requested authored three-phase
-standard, especially Null Architect's route/gravity finale. Camera, VFX and
-procedural audio are functional but not a final high-end authored presentation.
-No claim is made that the requested gameplay-feel completion gate passed.
+Difficulty is driven by active elapsed time. Tiers begin at 0, 20, 45, 90, and 150 seconds. Forward speed interpolates from 14 m/s to a capped 28 m/s over 165 seconds. Segment eligibility and moving-hazard speed also increase by tier.
+
+Death uses one guarded `impact()` entry point: it freezes movement and score, records the obstacle kind, plays impact/death animation and audio, breaks trails, emits fragments and a shockwave, applies reduced-flash/shake settings, then opens results.

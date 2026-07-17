@@ -4,6 +4,7 @@ class_name NeonTrackGenerator
 const KIT := preload("res://assets/models/environment/neon_kit.glb")
 const MovingHazard := preload("res://scripts/neon/neon_hazard.gd")
 const CollapsePanel := preload("res://scripts/neon/neon_collapse.gd")
+const TriggerHazard := preload("res://scripts/neon/neon_trigger_hazard.gd")
 const SEGMENT_LENGTH := 12.0
 const LANE_X := [-2.05, 0.0, 2.05]
 
@@ -14,6 +15,7 @@ var elapsed := 0.0
 var active := false
 var generated_count := 0
 var last_template := -1
+var _recovery_segments := 0
 var _next_z := 6.0
 var _segments: Array[Node3D] = []
 var _mesh_cache: Dictionary = {}
@@ -44,6 +46,7 @@ func reset_track() -> void:
 	_next_z = 6.0
 	generated_count = 0
 	last_template = -1
+	_recovery_segments = 0
 	elapsed = 0.0
 	for i in 16:
 		_spawn_next(i < 5)
@@ -135,6 +138,9 @@ func approaching_obstacles(max_distance: float = 42.0) -> Array[Dictionary]:
 
 
 func _spawn_next(force_safe: bool) -> void:
+	if _recovery_segments > 0:
+		force_safe = true
+		_recovery_segments -= 1
 	var eligible: Array[int] = []
 	var tier := difficulty_tier()
 	for i in _templates.size():
@@ -143,6 +149,15 @@ func _spawn_next(force_safe: bool) -> void:
 	var idx := 0 if force_safe else eligible[_rng.randi_range(0, eligible.size()-1)]
 	last_template = idx
 	var definition := _templates[idx]
+	var obstacles: Array = definition.get("obstacles", [])
+	var recovery_needed := 1 if not obstacles.is_empty() else 0
+	if not (definition.get("gap_lanes", []) as Array).is_empty():
+		recovery_needed = 2
+	for obstacle: Dictionary in obstacles:
+		if str(obstacle.get("kind", "")) in ["low_energy_beam", "overhead_frame", "high_sweeping_beam", "rotating_gate", "moving_lane_block", "cross_lane_laser", "digital_debris", "collapsing_panel", "launch_ramp"]:
+			recovery_needed = 2
+	if recovery_needed > 0:
+		_recovery_segments = maxi(_recovery_segments, recovery_needed)
 	var segment := Node3D.new()
 	segment.name = "Segment_%05d_%s" % [generated_count, definition.name]
 	segment.position.z = _next_z
@@ -196,7 +211,10 @@ func _add_obstacle(parent: Node3D, kind: String, lane: int, z: float) -> void:
 	if kind == "launch_ramp":
 		_add_launch_ramp(parent, lane, z)
 		return
-	var moving := kind in ["high_sweeping_beam", "moving_lane_block", "rotating_gate", "data_pylon", "alternating_barrier", "cross_lane_laser", "digital_debris"]
+	if kind == "cross_lane_laser":
+		_add_cross_lane_laser(parent, lane, z)
+		return
+	var moving := kind in ["high_sweeping_beam", "moving_lane_block", "rotating_gate", "data_pylon", "alternating_barrier", "digital_debris"]
 	var body: PhysicsBody3D
 	if moving:
 		body = AnimatableBody3D.new()
@@ -211,6 +229,8 @@ func _add_obstacle(parent: Node3D, kind: String, lane: int, z: float) -> void:
 	body.set_meta("lethal", true)
 	body.set_meta("death_kind", "overhead" if kind in ["high_sweeping_beam","overhead_frame"] else "frontal")
 	var visual := MeshInstance3D.new(); visual.mesh = _mesh_cache.get(kind); visual.name = "FinalMesh"
+	if kind == "cross_lane_laser":
+		visual.position.y = -.22
 	if visual.mesh == null:
 		var fallback := PrismMesh.new(); fallback.size = Vector3(1.5,2,.5); visual.mesh=fallback; visual.material_override=_danger_material
 	body.add_child(visual)
@@ -223,10 +243,10 @@ func _add_obstacle(parent: Node3D, kind: String, lane: int, z: float) -> void:
 		"data_pylon": shape.size=Vector3(1.15,2.5,.85); collision.position.y=1.25
 		"rotating_gate": shape.size=Vector3(1.82,.22,.48); collision.position.y=1.5
 		"pulse_mine": shape.size=Vector3(1.15,.42,1.0); collision.position.y=.28
-		"moving_lane_block": shape.size=Vector3(1.4,1.65,.9); collision.position.y=.82
+		"moving_lane_block": shape.size=Vector3(1.4,1.2,.9); collision.position.y=.60
 		"compression_wall": shape.size=Vector3(1.95,2.55,1.0); collision.position.y=1.3
 		"alternating_barrier": shape.size=Vector3(2.35,.28,.5); collision.position.y=1.15
-		"cross_lane_laser": shape.size=Vector3(6.0,.18,.45); collision.position.y=.75
+		"cross_lane_laser": shape.size=Vector3(6.0,.18,.45); collision.position.y=.40
 		"digital_debris": shape.size=Vector3(1.7,1.8,.9); collision.position.y=.9
 		"overhead_frame": shape.size=Vector3(2.25,.34,.55); collision.position.y=1.78
 		_: shape.size=Vector3(1.5,1.5,.7); collision.position.y=.75
@@ -240,8 +260,30 @@ func _add_obstacle(parent: Node3D, kind: String, lane: int, z: float) -> void:
 			"rotating_gate": h.motion_type="rotate"; h.amplitude=0
 			"data_pylon": h.motion_type="rise"; h.amplitude=1.4
 			"alternating_barrier": h.motion_type="alternate"; h.amplitude=1.8
-			"cross_lane_laser": h.motion_type="shift"; h.amplitude=1.3
 			"digital_debris": h.motion_type="sweep"; h.amplitude=.4
+
+
+func _add_cross_lane_laser(parent: Node3D, lane: int, z: float) -> void:
+	var area := Area3D.new()
+	area.set_script(TriggerHazard)
+	area.name = "cross_lane_laser"
+	area.position = Vector3(LANE_X[lane], 0, z)
+	area.collision_layer = 16
+	area.collision_mask = 1
+	area.set_meta("obstacle_kind", "cross_lane_laser")
+	area.set_meta("lethal", true)
+	var visual := MeshInstance3D.new()
+	visual.name = "FinalMesh"
+	visual.mesh = _mesh_cache.get("cross_lane_laser")
+	visual.position.y = -.22
+	area.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(6.0, .18, .45)
+	collision.shape = shape
+	collision.position.y = .40
+	area.add_child(collision)
+	parent.add_child(area)
 
 
 func _add_collapsing_panel(parent: Node3D, lane: int, z: float) -> void:
@@ -267,10 +309,12 @@ func _add_gravity_strip(parent: Node3D, lane: int, z: float) -> void:
 func _add_launch_ramp(parent: Node3D, lane: int, z: float) -> void:
 	var area:=Area3D.new(); area.name="launch_ramp"; area.position=Vector3(LANE_X[lane],.12,z); area.collision_layer=16; area.collision_mask=1
 	var mi:=MeshInstance3D.new(); mi.mesh=_mesh_cache.get("launch_ramp"); area.add_child(mi)
-	var cs:=CollisionShape3D.new(); var sh:=BoxShape3D.new(); sh.size=Vector3(1.8,.45,2.6); cs.shape=sh; cs.position.y=.18; area.add_child(cs); parent.add_child(area)
+	# The trigger extends above the ramp so an already-airborne runner still
+	# receives the launch impulse before entering the gap.
+	var cs:=CollisionShape3D.new(); var sh:=BoxShape3D.new(); sh.size=Vector3(1.8,3.0,2.6); cs.shape=sh; cs.position.y=1.2; area.add_child(cs); parent.add_child(area)
 	area.body_entered.connect(func(body):
-		if body is NeonRunnerPlayer and body.velocity.y < 7.5:
-			body.velocity.y = 11.3
+		if body is NeonRunnerPlayer:
+			body.velocity.y = maxf(body.velocity.y, 11.3)
 			var audio := get_node_or_null("/root/AudioManager")
 			if audio: audio.play_sfx("jump")
 	)

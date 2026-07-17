@@ -1,25 +1,1352 @@
 {
   "url": "http://127.0.0.1:8765/index.html",
-  "entry": "visible ENDLESS button at logical coordinate (640, 418)",
+  "entry": "visible START RUN",
   "qa_bridge_used": false,
-  "webgl_renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics 630 (CFL GT2), OpenGL ES 3.2)",
-  "wall_clock_s": 87.61,
   "snapshot": {
-    "active_enemies": 6,
-    "average_fps": 58.0,
-    "draw_calls": 219,
-    "duration_s": 60.0,
-    "frames_over_33_3_ms": 41,
-    "frames_over_50_ms": 21,
-    "maximum_frame_ms": 74.99,
+    "active_enemies": 0,
+    "average_fps": 59.9,
+    "draw_calls": 264,
+    "duration_s": 60.01,
+    "frames_over_33_3_ms": 1,
+    "frames_over_50_ms": 1,
+    "maximum_frame_ms": 69.63,
     "median_frame_ms": 16.67,
     "memory_mb": 0.0,
-    "minimum_one_second_fps": 54.6,
-    "object_count": 488,
-    "p95_frame_ms": 18.06,
-    "p99_frame_ms": 35.54
+    "minimum_one_second_fps": 56.3,
+    "object_count": 376,
+    "p95_frame_ms": 16.67,
+    "p99_frame_ms": 16.67
   },
+  "final_telemetry": {
+    "approaching": [
+      {
+        "distance": 24.5,
+        "kind": "rotating_gate",
+        "lane": 1
+      },
+      {
+        "distance": 34.5,
+        "kind": "pulse_mine",
+        "lane": 0
+      },
+      {
+        "distance": 37.5,
+        "kind": "pulse_mine",
+        "lane": 2
+      }
+    ],
+    "best": 0,
+    "elapsed": 60.18,
+    "impact_source": "low_energy_beam",
+    "lane": 1,
+    "lane_queue": 0,
+    "nearest_hazard": {
+      "distance": 60.5,
+      "kind": "energy_wall",
+      "lane": 0
+    },
+    "run_active": false,
+    "score": 60,
+    "segments": 17,
+    "segments_generated": 98,
+    "sliding": false,
+    "speed": 19.1,
+    "state": "DYING",
+    "target_lane": 1,
+    "y": 0.4
+  },
+  "sample_count": 663,
+  "sample_tail": [
+    {
+      "t": 55.0,
+      "state": "RUNNING",
+      "score": 55,
+      "segments": 17,
+      "speed": 18.7,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 11.3,
+          "kind": "cross_lane_laser",
+          "lane": 1
+        },
+        {
+          "distance": 23.3,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 35.3,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 55.2,
+      "state": "RUNNING",
+      "score": 55,
+      "segments": 17,
+      "speed": 18.7,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 1.68,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 7.2,
+          "kind": "cross_lane_laser",
+          "lane": 1
+        },
+        {
+          "distance": 19.2,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 31.2,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 55.3,
+      "state": "RUNNING",
+      "score": 55,
+      "segments": 17,
+      "speed": 18.7,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 1.68,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 7.2,
+          "kind": "cross_lane_laser",
+          "lane": 1
+        },
+        {
+          "distance": 19.2,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 31.2,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 55.4,
+      "state": "RUNNING",
+      "score": 55,
+      "segments": 17,
+      "speed": 18.7,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 1.68,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 7.2,
+          "kind": "cross_lane_laser",
+          "lane": 1
+        },
+        {
+          "distance": 19.2,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 31.2,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 55.5,
+      "state": "RUNNING",
+      "score": 55,
+      "segments": 18,
+      "speed": 18.7,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 2.53,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 3.2,
+          "kind": "cross_lane_laser",
+          "lane": 1
+        },
+        {
+          "distance": 15.2,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 27.2,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 55.5,
+      "state": "RUNNING",
+      "score": 55,
+      "segments": 18,
+      "speed": 18.7,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 2.53,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 3.2,
+          "kind": "cross_lane_laser",
+          "lane": 1
+        },
+        {
+          "distance": 15.2,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 27.2,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 55.6,
+      "state": "RUNNING",
+      "score": 55,
+      "segments": 18,
+      "speed": 18.7,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 2.53,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 3.2,
+          "kind": "cross_lane_laser",
+          "lane": 1
+        },
+        {
+          "distance": 15.2,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 27.2,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 55.7,
+      "state": "RUNNING",
+      "score": 55,
+      "segments": 17,
+      "speed": 18.7,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 2.21,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 11.1,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 23.1,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 35.1,
+          "kind": "energy_wall",
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "t": 55.8,
+      "state": "RUNNING",
+      "score": 55,
+      "segments": 17,
+      "speed": 18.7,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 2.21,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 11.1,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 23.1,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 35.1,
+          "kind": "energy_wall",
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "t": 55.9,
+      "state": "RUNNING",
+      "score": 56,
+      "segments": 17,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.72,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 7.1,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 19.1,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 31.1,
+          "kind": "energy_wall",
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "t": 56.0,
+      "state": "RUNNING",
+      "score": 56,
+      "segments": 17,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.72,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 7.1,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 19.1,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 31.1,
+          "kind": "energy_wall",
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "t": 56.1,
+      "state": "RUNNING",
+      "score": 56,
+      "segments": 17,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.72,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 7.1,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 19.1,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 31.1,
+          "kind": "energy_wall",
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "t": 56.1,
+      "state": "RUNNING",
+      "score": 56,
+      "segments": 18,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 3,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 15,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 27,
+          "kind": "energy_wall",
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "t": 56.2,
+      "state": "RUNNING",
+      "score": 56,
+      "segments": 18,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 3,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 15,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 27,
+          "kind": "energy_wall",
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "t": 56.3,
+      "state": "RUNNING",
+      "score": 56,
+      "segments": 17,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 10.9,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 22.9,
+          "kind": "energy_wall",
+          "lane": 0
+        },
+        {
+          "distance": 22.9,
+          "kind": "energy_wall",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 56.5,
+      "state": "RUNNING",
+      "score": 56,
+      "segments": 17,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 10.9,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 22.9,
+          "kind": "energy_wall",
+          "lane": 0
+        },
+        {
+          "distance": 22.9,
+          "kind": "energy_wall",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 56.6,
+      "state": "RUNNING",
+      "score": 56,
+      "segments": 17,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 6.9,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 18.9,
+          "kind": "energy_wall",
+          "lane": 0
+        },
+        {
+          "distance": 18.9,
+          "kind": "energy_wall",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 56.8,
+      "state": "RUNNING",
+      "score": 56,
+      "segments": 18,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 2.8,
+          "kind": "alternating_barrier",
+          "lane": 0
+        },
+        {
+          "distance": 14.8,
+          "kind": "energy_wall",
+          "lane": 0
+        },
+        {
+          "distance": 14.8,
+          "kind": "energy_wall",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 56.9,
+      "state": "RUNNING",
+      "score": 56,
+      "segments": 18,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 2.8,
+          "kind": "alternating_barrier",
+          "lane": 0
+        },
+        {
+          "distance": 14.8,
+          "kind": "energy_wall",
+          "lane": 0
+        },
+        {
+          "distance": 14.8,
+          "kind": "energy_wall",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 56.9,
+      "state": "RUNNING",
+      "score": 57,
+      "segments": 17,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 10.7,
+          "kind": "energy_wall",
+          "lane": 0
+        },
+        {
+          "distance": 10.7,
+          "kind": "energy_wall",
+          "lane": 1
+        },
+        {
+          "distance": 22.7,
+          "kind": "compression_wall",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 57.1,
+      "state": "RUNNING",
+      "score": 57,
+      "segments": 17,
+      "speed": 18.8,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 10.7,
+          "kind": "energy_wall",
+          "lane": 0
+        },
+        {
+          "distance": 10.7,
+          "kind": "energy_wall",
+          "lane": 1
+        },
+        {
+          "distance": 22.7,
+          "kind": "compression_wall",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 57.3,
+      "state": "RUNNING",
+      "score": 57,
+      "segments": 18,
+      "speed": 18.9,
+      "lane": 2,
+      "target": 2,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 6.6,
+          "kind": "energy_wall",
+          "lane": 0
+        },
+        {
+          "distance": 6.6,
+          "kind": "energy_wall",
+          "lane": 1
+        },
+        {
+          "distance": 18.6,
+          "kind": "compression_wall",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 57.3,
+      "state": "RUNNING",
+      "score": 57,
+      "segments": 18,
+      "speed": 18.9,
+      "lane": 2,
+      "target": 2,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 6.6,
+          "kind": "energy_wall",
+          "lane": 0
+        },
+        {
+          "distance": 6.6,
+          "kind": "energy_wall",
+          "lane": 1
+        },
+        {
+          "distance": 18.6,
+          "kind": "compression_wall",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 57.5,
+      "state": "RUNNING",
+      "score": 57,
+      "segments": 18,
+      "speed": 18.9,
+      "lane": 2,
+      "target": 2,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 2.5,
+          "kind": "energy_wall",
+          "lane": 0
+        },
+        {
+          "distance": 2.5,
+          "kind": "energy_wall",
+          "lane": 1
+        },
+        {
+          "distance": 14.5,
+          "kind": "compression_wall",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 57.6,
+      "state": "RUNNING",
+      "score": 57,
+      "segments": 17,
+      "speed": 18.9,
+      "lane": 2,
+      "target": 2,
+      "queue": 0,
+      "y": 2.06,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 10.4,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 22.4,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 34.4,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 57.8,
+      "state": "RUNNING",
+      "score": 57,
+      "segments": 17,
+      "speed": 18.9,
+      "lane": 2,
+      "target": 2,
+      "queue": 0,
+      "y": 2.06,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 10.4,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 22.4,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 34.4,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 57.9,
+      "state": "RUNNING",
+      "score": 57,
+      "segments": 18,
+      "speed": 18.9,
+      "lane": 1,
+      "target": 0,
+      "queue": 0,
+      "y": 2.56,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 6.3,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 18.3,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 30.3,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 58.0,
+      "state": "RUNNING",
+      "score": 58,
+      "segments": 18,
+      "speed": 18.9,
+      "lane": 0,
+      "target": 0,
+      "queue": 0,
+      "y": 1.88,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 2.2,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 14.2,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 26.2,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 58.1,
+      "state": "RUNNING",
+      "score": 58,
+      "segments": 18,
+      "speed": 18.9,
+      "lane": 0,
+      "target": 0,
+      "queue": 0,
+      "y": 1.88,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 2.2,
+          "kind": "compression_wall",
+          "lane": 2
+        },
+        {
+          "distance": 14.2,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 26.2,
+          "kind": "alternating_barrier",
+          "lane": 2
+        }
+      ]
+    },
+    {
+      "t": 58.3,
+      "state": "RUNNING",
+      "score": 58,
+      "segments": 17,
+      "speed": 19,
+      "lane": 0,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 10.1,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 22.1,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 34.1,
+          "kind": "low_energy_beam",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 58.3,
+      "state": "RUNNING",
+      "score": 58,
+      "segments": 17,
+      "speed": 19,
+      "lane": 0,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 10.1,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 22.1,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 34.1,
+          "kind": "low_energy_beam",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 58.4,
+      "state": "RUNNING",
+      "score": 58,
+      "segments": 17,
+      "speed": 19,
+      "lane": 0,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 10.1,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 22.1,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 34.1,
+          "kind": "low_energy_beam",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 58.5,
+      "state": "RUNNING",
+      "score": 58,
+      "segments": 18,
+      "speed": 19,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 6,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 18,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 30,
+          "kind": "low_energy_beam",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 58.6,
+      "state": "RUNNING",
+      "score": 58,
+      "segments": 18,
+      "speed": 19,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 6,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 18,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 30,
+          "kind": "low_energy_beam",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 58.7,
+      "state": "RUNNING",
+      "score": 58,
+      "segments": 18,
+      "speed": 19,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 1.9,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 13.9,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 25.9,
+          "kind": "low_energy_beam",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 58.8,
+      "state": "RUNNING",
+      "score": 58,
+      "segments": 18,
+      "speed": 19,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 1.9,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 13.9,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 25.9,
+          "kind": "low_energy_beam",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 58.9,
+      "state": "RUNNING",
+      "score": 58,
+      "segments": 18,
+      "speed": 19,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 1.9,
+          "kind": "data_pylon",
+          "lane": 0
+        },
+        {
+          "distance": 13.9,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 25.9,
+          "kind": "low_energy_beam",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 58.9,
+      "state": "RUNNING",
+      "score": 59,
+      "segments": 17,
+      "speed": 19,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 9.8,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 21.8,
+          "kind": "low_energy_beam",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 59.1,
+      "state": "RUNNING",
+      "score": 59,
+      "segments": 17,
+      "speed": 19,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.4,
+      "sliding": false,
+      "near": [
+        {
+          "distance": 9.8,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 21.8,
+          "kind": "low_energy_beam",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 59.2,
+      "state": "RUNNING",
+      "score": 59,
+      "segments": 18,
+      "speed": 19,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 5.7,
+          "kind": "alternating_barrier",
+          "lane": 2
+        },
+        {
+          "distance": 17.7,
+          "kind": "low_energy_beam",
+          "lane": 1
+        },
+        {
+          "distance": 41.7,
+          "kind": "rotating_gate",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 59.4,
+      "state": "RUNNING",
+      "score": 59,
+      "segments": 18,
+      "speed": 19,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 1.5,
+          "kind": "alternating_barrier",
+          "lane": 0
+        },
+        {
+          "distance": 13.5,
+          "kind": "low_energy_beam",
+          "lane": 1
+        },
+        {
+          "distance": 37.5,
+          "kind": "rotating_gate",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 59.5,
+      "state": "RUNNING",
+      "score": 59,
+      "segments": 18,
+      "speed": 19,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 1.5,
+          "kind": "alternating_barrier",
+          "lane": 0
+        },
+        {
+          "distance": 13.5,
+          "kind": "low_energy_beam",
+          "lane": 1
+        },
+        {
+          "distance": 37.5,
+          "kind": "rotating_gate",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 59.6,
+      "state": "RUNNING",
+      "score": 59,
+      "segments": 17,
+      "speed": 19.1,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 9.4,
+          "kind": "low_energy_beam",
+          "lane": 1
+        },
+        {
+          "distance": 33.4,
+          "kind": "rotating_gate",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 59.7,
+      "state": "RUNNING",
+      "score": 59,
+      "segments": 17,
+      "speed": 19.1,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 9.4,
+          "kind": "low_energy_beam",
+          "lane": 1
+        },
+        {
+          "distance": 33.4,
+          "kind": "rotating_gate",
+          "lane": 1
+        }
+      ]
+    },
+    {
+      "t": 59.8,
+      "state": "RUNNING",
+      "score": 59,
+      "segments": 18,
+      "speed": 19.1,
+      "lane": 1,
+      "target": 1,
+      "queue": 0,
+      "y": 0.36,
+      "sliding": true,
+      "near": [
+        {
+          "distance": 5.3,
+          "kind": "low_energy_beam",
+          "lane": 1
+        },
+        {
+          "distance": 29.3,
+          "kind": "rotating_gate",
+          "lane": 1
+        },
+        {
+          "distance": 39.3,
+          "kind": "pulse_mine",
+          "lane": 0
+        }
+      ]
+    }
+  ],
+  "segment_min": 16,
+  "segment_max": 18,
+  "js_heap_used_mb": 0.0,
   "page_errors": [],
   "console_errors": [],
-  "screenshot": "qa/screenshots/final_release/performance-endless-60s-browser.png"
+  "screenshot": "qa/screenshots/neon_velocity_final/13-performance-60s.png"
 }

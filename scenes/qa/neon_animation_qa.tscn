@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/player/neon_runner.glb" id="1"]
+[ext_resource type="Script" path="res://scripts/qa/neon_animation_qa.gd" id="2"]
+
+[node name="NeonAnimationQA" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Runner" parent="." instance=ExtResource("1")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(3.8, 2.0, 4.8)
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -30, 0)
+light_energy = 1.8

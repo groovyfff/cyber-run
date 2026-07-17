@@ -1,9 +1,5 @@
 # Mobile QA Report
 
-The exported WebGL build displays its touch HUD on Web, uses separate Attack,
-Filament, Ability and Pause controls, accepts directional swipes, prevents the
-control buttons from acting as gesture starts, and shows a portrait rotation prompt.
+The Web build accepts directional swipes on the gameplay canvas and provides a touch Pause control. UI touch starts are excluded from gameplay gesture handling. Touch test results at 821x462: left 1→0, right 0→1, jump Y 1.69, slide true, pause `PAUSED`, resume `RUNNING`, page errors 0. Portrait 450x800 showed the rotation prompt.
 
-Exact results and screenshots are in `TOUCH_ACTION_TEST_REPORT.md`. The complete
-requested resolution matrix and exhaustive multi-touch/focus-loss/safe-area test
-were not run; mobile QA is therefore partial rather than a release certification.
+The complete requested size matrix, physical-device safe areas, multi-touch stress, and focus-loss recovery were not fully executed, so mobile QA remains partial.

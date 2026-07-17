@@ -1,39 +1,16 @@
 # Visual QA Report
 
-Browser evidence is stored under `qa/screenshots/final_release/`. The strongest
-normal-build evidence includes:
+The rebuild uses one original cyber runner and one coherent neon environment kit.
 
-- Browser chrome/menu: `chrome-main-menu-localhost.png`
-- Browser chrome/mission list: `chrome-mission-list-localhost-fullscreen.png`
-- Scrolled mission list: `missions-scrolled-browser.png`
-- Six character previews: `six-distinct-character-models-browser.png`
-- Tutorial/campaign results: `acceptance-tutorial-result-browser.png`,
-  `acceptance-m02-success-browser.png`, `acceptance-m06-wallrun-result-browser.png`
-- Districts: `meridian-art-pass-browser.png`, `district-foundry-m06-browser.png`,
-  `district-null-verge-m09-browser.png`
-- Boss results: `acceptance-b01-final-result-browser.png`,
-  `acceptance-b02-final-result-browser.png`, `acceptance-b03-final-result-browser.png`
-- Touch/portrait: the paths listed in `TOUCH_ACTION_TEST_REPORT.md`
+- Player: `assets/models/player/neon_runner.glb`, generated from editable `assets/source/player/neon_runner.blend`.
+- Structure: one weighted mesh, one 18-bone humanoid skeleton, one AnimationPlayer with 19 clips.
+- Appearance: graphite athletic suit, cyan/teal emissive panel seams, narrow visor, aerodynamic helmet, shaped gloves and boots, asymmetric shoulder/back modules, and twin trail emitters.
+- Environment kit: `assets/models/environment/neon_kit.glb`, from `assets/source/environment/neon_kit.blend`.
+- Atlases: `assets/textures/neon_runner_atlas.png`, `neon_environment_trim.png`, and `neon_obstacle_atlas.png`, all 1024x1024 RGBA.
+- Four seamless runtime phases: open grid city, data tunnel, reactor corridor, and null void.
 
-## Art implementation
+The inspected player is not a BoneAttachment primitive assembly: Godot reports one MeshInstance3D and an 18-bone Skeleton3D. The authored source was built with Blender automation and should not be represented as hand-sculpted production art.
 
-All six heroes use original, code-generated faceted `ArrayMesh` bodies on one
-21-bone humanoid skeleton. They are not GLB assets. Silhouette variants include:
+Browser screenshots are stored under `qa/screenshots/neon_velocity_final/`. They cover menu, countdown, run, lane change, jump, slide, collision/death, results, restart, refresh persistence, portrait prompt, and performance/endurance captures.
 
-- Kestrel-9: asymmetric shoulder, narrow visor, split scarf.
-- Ember Relay: broad vented forearms and heavy lower body.
-- Halcyon: light frame and stabilizer panels.
-- Pulse Warden: heavy shoulders, reinforced gauntlets and shield emitter.
-- Drift Echo: slim frame with asymmetric phase modules.
-- Vector Crown: taller frame and crown sensor fins.
-
-Eight enemies have separate skeletal silhouettes: lane blocker, aerial drone,
-shield unit, charging unit, turret, pursuer, heavy elite, and fracture construct.
-Three boss rigs are separate: Coil Warden (heavy coil chassis), Glass Mantis
-(thin blade-limbed hunter), and Null Architect (floating core/halo/fragments).
-
-District route decoration, edge treatments, pipes/vents, energy seams, anchors and
-district atmosphere were improved, but the immediate route still contains simple
-box-based forms. Enemy and boss builders also retain faceted box/cylinder/prism
-components. There are no Blender sources, imported production GLBs, texture atlas,
-or authored texture set. Consequently the requested production-art gate is not met.
+Incomplete visual evidence: separate browser screenshots for all 15 obstacle types, every environment phase, settings/credits, and every animation clip from front/side/rear.

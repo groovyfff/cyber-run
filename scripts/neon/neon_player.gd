@@ -6,7 +6,7 @@ signal action_performed(action: String)
 
 const LANE_X := [-2.05, 0.0, 2.05]
 const GRAVITY := 25.0
-const JUMP_VELOCITY := 10.2
+const JUMP_VELOCITY := 11.2
 const LANE_SPEED := 13.5
 
 var run_active := false

@@ -32,8 +32,8 @@ def main() -> int:
             results.append(
                 {
                     "url": url,
-                    "sdk_state": page.evaluate("() => window.__aetherlineSdkState"),
-                    "sdk_error": page.evaluate("() => window.__aetherlineSdkError || null"),
+                    "sdk_state": page.evaluate("() => window.__neonVelocitySdkState"),
+                    "sdk_error": page.evaluate("() => window.__neonVelocitySdkError || null"),
                     "page_errors": page_errors,
                     "console_errors": console_errors,
                 }
